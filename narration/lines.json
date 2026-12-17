@@ -38,5 +38,22 @@
  "ciao_terra": "Ciao Terra, casa nostra!",
  "ciao_marte": "Ciao Marte! Sei il pianeta rosso.",
  "lontani": "Laggiù ci sono Urano e Nettuno, lontanissimi e freddissimi. Ci andremo la prossima volta!",
- "casa": "Adesso torniamo a casa, sulla Terra."
+ "casa": "Adesso torniamo a casa, sulla Terra.",
+ "menu": "Tocca il razzo per fare tutto il viaggio. Oppure tocca un pianeta, e andiamo subito lì!",
+ "dove": "Dove andiamo adesso?",
+ "presto": "Lì ci andremo presto!",
+ "volo_luna": "La Luna è la nostra vicina: questo è il viaggio più corto!",
+ "luna": "Questa è la Luna. Dodici astronauti hanno camminato qui, davvero!",
+ "luna_invito": "Tocca dove vuoi saltare. Sulla Luna si pesa pochissimo!",
+ "luna_salto": "Che salto! Sulla Luna si salta sei volte più in alto che sulla Terra. Guarda l'astronauta della Terra!",
+ "luna_impronte": "Guarda le impronte: sulla Luna non c'è vento, e restano lì per tantissimo tempo.",
+ "luna_fila": "Lo sai? Quando la Luna è più lontana, tra la Terra e la Luna ci stanno tutti gli altri pianeti, uno dopo l'altro! Tocca e mettili in fila.",
+ "luna_fila_fatto": "Ci stanno tutti, giusti giusti! E guarda quanto è piccola la Terra vicino a Giove.",
+ "nome_mercurio": "Mercurio!",
+ "nome_venere": "Venere!",
+ "nome_marte": "Marte!",
+ "nome_giove": "Giove!",
+ "nome_saturno": "Saturno!",
+ "nome_urano": "Urano!",
+ "nome_nettuno": "Nettuno!"
 }

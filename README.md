@@ -1,13 +1,14 @@
 # Gioco dei pianeti
 
-A tiny story-game about the solar system for a four-year-old who cannot read yet.
-An astronaut leaves Earth, visits Mercury and the Sun, then flies out to Jupiter and Saturn and comes home.
-Cut-paper look, one gesture per page, a warm narrator in Italian.
+A tiny story-game about the solar system for a child who cannot read yet.
+From the cover you start the whole trip (Earth, the Moon, Mercury, the Sun, Jupiter, Saturn and home)
+or tap a planet to go straight there. Cut-paper look, one gesture per page, a warm narrator in Italian.
 
 **Play:** https://andreacorvaglia0.github.io/gioco-pianeti/ (phone, held sideways)
 
 ## How to play
 
+- On the cover: touch the rocket for the whole trip, or a planet to go only there.
 - On a planet: touch where you want the astronaut to go. When the page is done the rocket pulses: touch it.
 - In flight: the rocket follows your finger. The round fire button is an optional turbo.
 - Nothing can go wrong. Arrive too fast and the rocket overshoots, turns round and comes back.

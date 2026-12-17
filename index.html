@@ -12,7 +12,7 @@ canvas{display:block;width:100vw;height:100vh;touch-action:none;-webkit-user-sel
 </style>
 </head>
 <body>
-<canvas id="c" role="img" aria-label="Storia giocabile: un astronauta di carta parte dalla Terra, guida il razzo col dito e visita Mercurio, Giove e Saturno."></canvas>
+<canvas id="c" role="img" aria-label="Gioco per bambini sul sistema solare: dalla copertina si parte per il viaggio completo o si tocca un pianeta per andarci subito. Luna, Mercurio, Sole, Giove e Saturno."></canvas>
 <script>
 (function(){
 'use strict';
@@ -27,7 +27,8 @@ var P=[
  {n:'SATURNO', R:58232,d:9.58, c:'#E9CF8B'},
  {n:'URANO',   R:25362,d:19.2, c:'#8FE0DC'},
  {n:'NETTUNO', R:24622,d:30.05,c:'#3F62D8'},
- {n:'SOLE',    R:696000,d:0.1, c:'#FFC43D'}  // index 8: a star, not a planet; never drawn with drawPlanet
+ {n:'SOLE',    R:696000,d:0.1, c:'#FFC43D'}, // index 8: a star, not a planet; never drawn with drawPlanet
+ {n:'LUNA',    R:1737, d:1.00, c:'#C9C4BA'}  // index 9: the Moon
 ];
 var MOONS={ // radii in km
  4:[{n:'Io',R:1822,c:'#F2D45A'},{n:'Europa',R:1561,c:'#F2EBDD'},{n:'Ganimede',R:2634,c:'#B9A48E'},{n:'Callisto',R:2410,c:'#7D7468'}],
@@ -46,14 +47,16 @@ var pos=P.map(function(p){return Math.pow(p.d,DIST_EXP);});
 rp[8]=140;
 function legTime(a,b){return LEG_BASE+LEG_PER*Math.abs(pos[b]-pos[a]);}
 
-var STORY=[
- {t:'rock',pl:2},
+// The full trip. A planet tapped on the cover starts a short trip instead (SOLO, further down).
+var FULL=[
+ {t:'rock',pl:2},{t:'fly',a:2,b:9},{t:'moon'},{t:'line'},
  {t:'map',a:2,b:0,say:['mappa']},{t:'fly',a:2,b:0,by:[1]},{t:'rock',pl:0},
  {t:'map',a:0,b:8,say:['sole_tuta']},{t:'fly',a:0,b:8},{t:'sun'},
  {t:'map',a:8,b:4,say:['ritorno'],wave:true},{t:'fly',a:8,b:4,by:[0,1,2,3]},{t:'jup'},
  {t:'map',a:4,b:5},{t:'fly',a:4,b:5},{t:'sat'},
  {t:'map',a:5,b:2,say:['lontani','casa'],far:true,dur:11},{t:'end'}
 ];
+var PLAN=FULL;
 
 // ====================== NARRATOR ======================
 // Each line has an id. If the file audio/<id>.mp3 exists it is played; the caption is for the adult.
@@ -97,21 +100,50 @@ var LINES={
  "ciao_terra": "Ciao Terra, casa nostra!",
  "ciao_marte": "Ciao Marte! Sei il pianeta rosso.",
  "lontani": "Laggiù ci sono Urano e Nettuno, lontanissimi e freddissimi. Ci andremo la prossima volta!",
- "casa": "Adesso torniamo a casa, sulla Terra."
+ "casa": "Adesso torniamo a casa, sulla Terra.",
+ "menu": "Tocca il razzo per fare tutto il viaggio. Oppure tocca un pianeta, e andiamo subito lì!",
+ "dove": "Dove andiamo adesso?",
+ "presto": "Lì ci andremo presto!",
+ "volo_luna": "La Luna è la nostra vicina: questo è il viaggio più corto!",
+ "luna": "Questa è la Luna. Dodici astronauti hanno camminato qui, davvero!",
+ "luna_invito": "Tocca dove vuoi saltare. Sulla Luna si pesa pochissimo!",
+ "luna_salto": "Che salto! Sulla Luna si salta sei volte più in alto che sulla Terra. Guarda l'astronauta della Terra!",
+ "luna_impronte": "Guarda le impronte: sulla Luna non c'è vento, e restano lì per tantissimo tempo.",
+ "luna_fila": "Lo sai? Quando la Luna è più lontana, tra la Terra e la Luna ci stanno tutti gli altri pianeti, uno dopo l'altro! Tocca e mettili in fila.",
+ "luna_fila_fatto": "Ci stanno tutti, giusti giusti! E guarda quanto è piccola la Terra vicino a Giove.",
+ "nome_mercurio": "Mercurio!",
+ "nome_venere": "Venere!",
+ "nome_marte": "Marte!",
+ "nome_giove": "Giove!",
+ "nome_saturno": "Saturno!",
+ "nome_urano": "Urano!",
+ "nome_nettuno": "Nettuno!"
 };
-var cap={text:'',t:0},voice=null,said={},queue=[],cur=null;
+var cap={text:'',t:0},voice=null,unlocked=false,said={},queue=[],cur=null;
+// Phones keep sound locked until the first touch. One audio element is started inside that touch
+// (with a blip of silence) and then reused for every line, so the narrator is never blocked.
+function silentWav(){var n=800,b=new Uint8Array(44+n),v=new DataView(b.buffer),i;
+  function w(o,t){for(var j=0;j<t.length;j++)b[o+j]=t.charCodeAt(j);}
+  w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);
+  for(i=0;i<n;i++)b[44+i]=128;var str='';for(i=0;i<b.length;i++)str+=String.fromCharCode(b[i]);return 'data:audio/wav;base64,'+btoa(str);}
+function unlockVoice(){if(unlocked)return;unlocked=true;
+  try{voice=new Audio();voice.preload='auto';voice.src=silentWav();var pr=voice.play();if(pr&&pr.catch)pr.catch(function(){});}catch(e){voice=null;}}
+try{Object.keys(LINES).forEach(function(id){if(window.fetch)fetch('audio/'+id+'.mp3').catch(function(){});});}catch(e){}
 // Lines wait their turn; a reaction to what the child just did (front) goes next.
 function say(id,once,front){
+  if(!LINES[id])return;
   if(once&&said[id])return;said[id]=true;if((cur&&cur.id===id)||queue.indexOf(id)>=0)return;
   if(front){queue.unshift(id);cur=null;}else queue.push(id);if(queue.length>4)queue.length=4;
 }
 function narr(dt){
   if(cur){cur.t-=dt;if(cur.t<=0)cur=null;}
+  if(!unlocked)return;
   if(!cur&&queue.length){var id=queue.shift(),tx=LINES[id]||'',c={id:id,t:1.4+tx.length*0.075};cur=c;
     cap.text=tx.replace(/\[[^\]]*\]\s*/g,'');cap.t=c.t;
-    try{if(voice)voice.pause();var a=new Audio('audio/'+id+'.mp3');voice=a;
-      a.addEventListener('loadedmetadata',function(){if(cur===c&&isFinite(a.duration)){c.t=a.duration+0.15;cap.t=c.t;}});
-      var pr=a.play();if(pr&&pr.catch)pr.catch(function(){});}catch(e){}}
+    if(voice){try{voice.pause();
+      voice.onloadedmetadata=function(){if(cur===c&&isFinite(voice.duration)){c.t=voice.duration+0.15;cap.t=c.t;}};
+      voice.src='audio/'+id+'.mp3';var pr=voice.play();if(pr&&pr.catch)pr.catch(function(){});}catch(e){}}}
 }
 
 // ====================== CANVAS ======================
@@ -195,7 +227,7 @@ function soundTick(){
 
 
 // ====================== STATE ======================
-var time=0,idle=0,si=0,S=null,trans=null,parts=[];
+var time=0,idle=0,si=0,S=null,trans=null,parts=[],hadTap=false,visited={};
 var ptr={down:false,x:0,y:0,id:null};
 var FW=1400,farStars=[],midStars=[],blobs=[],scroll=0,i;
 for(i=0;i<70;i++)farStars.push({x:rnd()*FW,y:rnd()*H,r:0.8+rnd()*1.2,ph:rnd()*6});
@@ -206,10 +238,11 @@ function part(x,y,vx,vy,life,kind,c,r){parts.push({x:x,y:y,vx:vx,vy:vy,life:life
 function burst(x,y,n,col){for(var k=0;k<n;k++){var a=rnd()*Math.PI*2,v=80+rnd()*200;part(x,y,Math.cos(a)*v,Math.sin(a)*v,0.7+rnd()*0.5,'star',col||'#FFC43D',4+rnd()*6);}}
 
 function enter(idx){
-  si=idx;var sc=STORY[si];idle=0;parts.length=0;queue.length=0;
+  if(idx<0||idx>=PLAN.length){si=-1;idle=0;parts.length=0;queue.length=0;S={t:'home',born:time,wob:{}};if(hadTap)say('dove');return;}
+  si=idx;var sc=PLAN[si];idle=0;parts.length=0;queue.length=0;
   if(sc.t==='rock'){
     S={t:'rock',pl:sc.pl,th:sc.pl===2?0.32:0.22,target:null,dir:1,moving:false,walk:0,born:time,emit:0,hot:sc.pl!==0,cold:sc.pl!==0};
-    if(sc.pl===2){say('intro');say('terra');say('terra_luna');say('terra_invito');}else{say('mercurio');say('mercurio_curiosita');say('mercurio_invito');}
+    if(sc.pl===2){if(PLAN===FULL)say('intro',true);say('terra');say('terra_luna');say('terra_invito');}else{say('mercurio');say('mercurio_curiosita');say('mercurio_invito');}
   }else if(sc.t==='jup'){
     S={t:'jup',ax:W*0.45,ay:120,wind:0,spin:0,born:time,emit:0,carried:false,tok:[false,false]};say('giove');say('giove_curiosita');say('giove_invito');
   }else if(sc.t==='sat'){
@@ -220,11 +253,16 @@ function enter(idx){
     S={t:'map',a:sc.a,b:sc.b,born:time,dur:sc.dur||6.5,wave:!!sc.wave,far:!!sc.far};(sc.say||[]).forEach(function(q){say(q);});
   }else if(sc.t==='sun'){
     S={t:'sun',ax:W*0.5,tx:W*0.5,flares:[],n:0,born:time,emit:0};say('sole');say('sole_curiosita');say('sole_invito');
+  }else if(sc.t==='moon'){
+    S={t:'moon',ax:W*0.3,dir:1,jump:null,jumps:0,prints:[],born:time,doneAt:0};say('luna');say('luna_invito');
+  }else if(sc.t==='line'){
+    S={t:'line',n:0,at:[],born:time};say('luna_fila');
   }else if(sc.t==='fly'){
     S={t:'fly',by:sc.by||[],byS:{},a:sc.a,b:sc.b,p:0,f:0,steerId:null,turboId:null,ty:H*0.5,ry:H*0.5,vy:0,landing:false,landT:0,over:0,loops:0,rev:false,
        T:legTime(sc.a,sc.b),items:[],spawnT:0.4,got:0,warnT:0,born:time};
-    say('volo',true);say('turbo',true);
+    (sc.say||[]).forEach(function(q){say(q);});say('volo',true);say('turbo',true);
   }else{S={t:'end',born:time};chime();say('fine');}
+  var vk={rock:sc.pl,sun:8,jup:4,sat:5,moon:9}[sc.t];if(vk!==undefined)visited[vk]=true;
 }
 function go(next,cx,cy){if(trans)return;trans={t:0,next:next,cx:cx,cy:cy,switched:false};beep(180,0.5,'sawtooth',0.04);beep(360,0.4,'sine',0.05,0.1);}
 
@@ -241,7 +279,7 @@ function jupTok(k){return k===0?jupPt(0.235,30):jupPt(-0.2,92);}
 var SUNR=1300;function sunC(){return {x:W*0.5,y:190+SUNR};}
 function mapX(k){if(k===8)return 70;var a=Math.pow(P[0].d,0.35),b=Math.pow(P[7].d,0.35);return 150+(W-210)*(Math.pow(P[k].d,0.35)-a)/(b-a);}
 function mapR(k){return 1.1*Math.pow(rp[k],0.55);}
-var BY={0:'ciao_mercurio',1:'ciao_venere2',2:'ciao_terra',3:'ciao_marte'};
+var BY={0:'ciao_mercurio',1:'ciao_venere2',2:'ciao_terra',3:'ciao_marte',4:'nome_giove',5:'nome_saturno'};
 function byC(k,n){return n===1?0.3:0.1+k*0.15;}
 var SATY=[150,172,194,238,260,282]; // ring lanes; the gap in the middle is the Cassini division
 function chunkX(ch){var v=(ch.s+time*ch.sp)%1;return (1-v)*(W+120)-60;}
@@ -249,8 +287,11 @@ function satGate(){return {x:W-80,y:H*0.72};}
 
 // ====================== INPUT ======================
 cv.addEventListener('pointerdown',function(e){
-  e.preventDefault();initAudio();if(ac&&ac.state==='suspended'){try{ac.resume();}catch(_){}}startSound();
+  e.preventDefault();var first=!hadTap;hadTap=true;unlockVoice();initAudio();if(ac&&ac.state==='suspended'){try{ac.resume();}catch(_){}}startSound();
   var g=toGame(e),rk,dx,dy;if(trans)return;
+  if(S.t==='home'){homeTap(g,first);return;}
+  if(S.t==='moon'){moonTap(g);return;}
+  if(S.t==='line'){lineTap(g);return;}
   if(S.t==='fly'){
     var b=turboBtn();dx=g.x-b.x;dy=g.y-b.y;
     if(dx*dx+dy*dy<70*70){S.turboId=e.pointerId;}else{S.steerId=e.pointerId;S.ty=g.y;}
@@ -275,7 +316,7 @@ cv.addEventListener('pointerdown',function(e){
       beep(160,0.8,'sawtooth',0.05);beep(320,0.6,'sine',0.05,0.1);say('sole_fiamma',true,true);
       if(S.n===3){chime();say('sole_luce',false,true);say('bravo');}}
   }
-  else if(S.t==='end'){if(time-S.born>1.2)go(0,W*0.5,H*0.5);}
+  else if(S.t==='end'){if(time-S.born>1.2)go(-1,W*0.5,H*0.5);}
 });
 cv.addEventListener('pointermove',function(e){
   var g=toGame(e);
@@ -294,7 +335,7 @@ function update(dt){
   if(trans){trans.t+=dt/0.55;
     if(trans.t>=1&&!trans.switched){trans.switched=true;ptr.down=false;enter(trans.next);}
     if(trans.t>=2)trans=null;}
-  if(S.t==='rock')updRock(dt);else if(S.t==='jup')updJup(dt);else if(S.t==='sat')updSat(dt);else if(S.t==='fly')updFly(dt);else if(S.t==='map')updMap(dt);else if(S.t==='sun')updSun(dt);
+  if(S.t==='rock')updRock(dt);else if(S.t==='jup')updJup(dt);else if(S.t==='sat')updSat(dt);else if(S.t==='fly')updFly(dt);else if(S.t==='map')updMap(dt);else if(S.t==='sun')updSun(dt);else if(S.t==='moon')updMoon(dt);
   else scroll+=dt*0.2;
   for(k=parts.length-1;k>=0;k--){it=parts[k];it.t+=dt;it.x+=it.vx*dt;it.y+=it.vy*dt;
     if(it.k==='star'){it.vx*=0.96;it.vy*=0.96;}if(it.t>it.life)parts.splice(k,1);}
@@ -362,12 +403,13 @@ function updFly(dt){
   else if(S.landing){S.landT+=dt/1.6;S.p=0.88+0.12*smooth(S.landT);S.f*=0.92;if(S.landT>=1&&!trans)go(si+1,W*0.5,H*0.5);}
   else{
     S.f+=((turbo?1:0.5)-S.f)*Math.min(1,dt*3);S.p+=dt*S.f/S.T;
-    for(var q=0;q<S.by.length;q++)if(!S.byS[q]&&S.p>byC(q,S.by.length)-0.05){S.byS[q]=true;say(S.by.length===1?'ciao_venere':BY[S.by[q]],false,true);}
+    for(var q=0;q<S.by.length;q++)if(!S.byS[q]&&S.p>byC(q,S.by.length)-0.05){S.byS[q]=true;say(S.by.length===1&&S.by[0]===1?'ciao_venere':BY[S.by[q]],false,true);}
     if(S.p>=0.88){
       if(turbo&&S.b!==8){S.over=0.001;said.turbo=true;queue=queue.filter(function(q){return q!=='turbo';});say('capriola',false,true);beep(400,0.5,'sine',0.06);beep(800,0.5,'sine',0.06,0.15);beep(500,0.6,'sine',0.06,0.4);}
       else{S.landing=true;beep(392,0.3,'sine',0.07);beep(587,0.5,'sine',0.07,0.15);}}
     if(turbo&&S.p>0.66){say('piano',true,true);S.warnT-=dt;if(S.warnT<=0){beep(330,0.16,'sine',0.05);beep(262,0.2,'sine',0.05,0.18);S.warnT=0.8;}}
     if(S.T>7&&S.p>0.62)say('viaggio_lungo',true);
+    if(S.b===9&&S.p>0.4)say('volo_luna',true);
   }
   scroll+=dt*(0.05+S.f)*(S.rev?-1:S.over>0?1-2*smooth((S.over-0.4)/0.6):1);
   var prev=S.ry;S.ry+=(clamp(S.ty,50,H-50)-S.ry)*Math.min(1,dt*8);S.vy=lerp(S.vy,(S.ry-prev)/Math.max(dt,0.001),Math.min(1,dt*8));
@@ -412,10 +454,15 @@ function drawSlots(n,lit){ // big stars at the top right: the only score a 4-yea
     if(k<lit){ctx.fillStyle='#FFC43D';star5(x,y,19,Math.sin(time*2+k)*0.1);}else{ctx.fillStyle='#232A5A';star5(x,y,17,0);}shadow(false);
     if(k>=lit){ctx.strokeStyle='rgba(247,243,234,0.5)';ctx.lineWidth=2;ctx.beginPath();for(var j=0;j<10;j++){var q=j%2?17*0.46:17,an=j*Math.PI/5;ctx.lineTo(x+Math.sin(an)*q,y-Math.cos(an)*q);}ctx.closePath();ctx.stroke();}}
 }
-function drawCaption(){
+function drawCaption(){ // wraps on two lines when needed, so long lines stay on screen
   if(cap.t<=0||!cap.text)return;ctx.save();ctx.font='800 17px '+FONT;ctx.textAlign='center';ctx.textBaseline='middle';
-  var w=ctx.measureText(cap.text).width+28,x=W*0.5,y=H-22;ctx.globalAlpha=clamp(cap.t*2,0,1)*0.92;
-  ctx.fillStyle='#0B0E28';rr(x-w/2,y-15,w,30,15);ctx.fillStyle='#F7F3EA';ctx.fillText(cap.text,x,y+1);ctx.restore();
+  var max=Math.min(W-48,780),words=cap.text.split(' '),lines=[''],k;
+  for(k=0;k<words.length;k++){var t=lines[lines.length-1]?lines[lines.length-1]+' '+words[k]:words[k];
+    if(ctx.measureText(t).width>max-28&&lines[lines.length-1])lines.push(words[k]);else lines[lines.length-1]=t;}
+  var w=0;for(k=0;k<lines.length;k++)w=Math.max(w,ctx.measureText(lines[k]).width);w+=28;
+  var lh=22,hh=lines.length*lh+8,x=W*0.5,y=H-8-hh;ctx.globalAlpha=clamp(cap.t*2,0,1)*0.92;
+  ctx.fillStyle='#0B0E28';rr(x-w/2,y,w,hh,15);ctx.fillStyle='#F7F3EA';
+  for(k=0;k<lines.length;k++)ctx.fillText(lines[k],x,y+4+lh*(k+0.5)+1);ctx.restore();
 }
 function vignette(col,al){ // the whole page gets warmer or colder at the edges
   if(al<=0.01)return;var g=ctx.createRadialGradient(W/2,H/2,H*0.3,W/2,H/2,W*0.62);
@@ -442,16 +489,17 @@ function planetFace(i,r){
     ctx.fillStyle='#9A5A3A';ctx.fillRect(-r,-r*0.5,2*r,r*0.2);ctx.fillRect(-r,r*0.14,2*r,r*0.26);
     ctx.fillStyle='#E0553C';ctx.beginPath();ctx.ellipse(r*0.35,r*0.28,r*0.2,r*0.12,0,0,Math.PI*2);ctx.fill();}
   if(i===5){ctx.fillStyle='#D9B96E';ctx.fillRect(-r,-r*0.4,2*r,r*0.16);ctx.fillRect(-r,r*0.2,2*r,r*0.2);}
+  if(i===9){ctx.fillStyle='#A7A29A';circle(-r*0.3,-r*0.2,r*0.25);circle(r*0.3,r*0.3,r*0.2);circle(r*0.25,-r*0.45,r*0.12);}
 }
-function drawPlanet(i,x,y,sc){
+function drawPlanet(i,x,y,sc,o){ // o: {noMoons, ringA}
   var r=rp[i]*sc,c=P[i].c;
   if(r<4){ctx.fillStyle=c;circle(x,y,Math.max(2.5,r));return;}
   ctx.save();ctx.translate(x,y);
-  if(i===5){ctx.save();ctx.rotate(-0.32);ctx.fillStyle='rgba(247,243,234,0.9)';ringHalf(r,true);ctx.restore();}
+  if(i===5){ctx.save();ctx.globalAlpha=(o&&o.ringA!=null)?o.ringA:1;ctx.rotate(-0.32);ctx.fillStyle='rgba(247,243,234,0.9)';ringHalf(r,true);ctx.restore();}
   shadow(true);ctx.fillStyle=c;circle(0,0,r);shadow(false);
   ctx.save();ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.clip();planetFace(i,r);ctx.restore();
-  if(i===5){ctx.save();ctx.rotate(-0.32);ctx.fillStyle='rgba(247,243,234,0.9)';ringHalf(r,false);ctx.restore();}
-  if(sc>0.5){var ms=MOONS[i],m;
+  if(i===5){ctx.save();ctx.globalAlpha=(o&&o.ringA!=null)?o.ringA:1;ctx.rotate(-0.32);ctx.fillStyle='rgba(247,243,234,0.9)';ringHalf(r,false);ctx.restore();}
+  if(sc>0.5&&!(o&&o.noMoons)){var ms=MOONS[i],m;
     if(i===2){var a=time*0.8;ctx.fillStyle='#E6E2D6';circle(Math.cos(a)*(r+26),Math.sin(a)*(r+26)*0.45,r*0.273);}
     if(ms)for(m=0;m<ms.length;m++){var am=time*(0.8-m*0.1)+m*1.7,q=r*(i===5?2.4:1.08)+16+m*13,mx=Math.cos(am)*q,my=Math.sin(am)*q*0.3;
       if(Math.sin(am)>0||Math.abs(mx)>r){ctx.fillStyle=ms[m].c;circle(mx,my,Math.max(1.8,ms[m].R*MOON_PX*0.45));}}}
@@ -505,6 +553,7 @@ function drawParts(){
     if(q.k==='star')star4(q.x,q.y,q.r,q.t*4);
     else if(q.k==='drop'){ctx.beginPath();ctx.moveTo(q.x,q.y-q.r*1.6);ctx.quadraticCurveTo(q.x+q.r*1.3,q.y+q.r,q.x,q.y+q.r);ctx.quadraticCurveTo(q.x-q.r*1.3,q.y+q.r,q.x,q.y-q.r*1.6);ctx.fill();}
     else if(q.k==='snow'){star4(q.x,q.y,q.r,q.t);star4(q.x,q.y,q.r*0.8,q.t+0.78);}
+    else if(q.k==='dust'){circle(q.x,q.y,q.r*(1+q.t*0.6));}
     else if(q.k==='line'){ctx.strokeStyle=q.c;ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(q.x,q.y);ctx.lineTo(q.x+q.r*Math.sign(q.vx),q.y);ctx.stroke();}
   }ctx.globalAlpha=1;
 }
@@ -611,7 +660,7 @@ function drawFly(){
   drawSky(d,inward?W*0.8:W*0.09,inward?H*0.26:H*0.3);
   var px=W*0.64,yP=H*0.5;
   for(k=0;k<S.by.length;k++){var bu=(p-(byC(k,S.by.length)-0.08))/0.16;if(bu>0&&bu<1&&!S.rev){var bi=S.by[k],bx=lerp(W+80,-80,bu),byy=H*0.27;
-    drawPlanet(bi,bx,byy,0.55);ctx.save();ctx.font='800 26px '+FONT;ctx.textAlign='center';ctx.textBaseline='middle';shadow(true);ctx.fillStyle='#F7F3EA';ctx.fillText(P[bi].n,bx,byy+rp[bi]*0.55+26);shadow(false);ctx.restore();}}
+    var bs=Math.min(0.55,46/rp[bi]);drawPlanet(bi,bx,byy,bs,{noMoons:true});ctx.save();ctx.font='800 26px '+FONT;ctx.textAlign='center';ctx.textBaseline='middle';shadow(true);ctx.fillStyle='#F7F3EA';ctx.fillText(P[bi].n,bx,byy+rp[bi]*bs+26);shadow(false);ctx.restore();}}
   var u=Math.min(1,p/0.22),e=smooth(u);
   if(u<1&&S.loops===0&&a!==8)drawPlanet(a,px-(px+rp[a]*1.2+80)*e,yP,1-0.55*e);
   var ee=smooth((p-0.5)/0.38),pxr=W*0.32;
@@ -692,17 +741,177 @@ function drawEnd(){
   ctx.save();ctx.font='800 11px '+FONT;ctx.textAlign='left';ctx.fillStyle='rgba(247,243,234,0.6)';ctx.fillText('Voce generata con ElevenLabs (elevenlabs.io)',12,18);ctx.restore();
   drawCaption();
 }
+// ---------- HOME: cover and menu ----------
+// Planets in order, evenly spaced (this page is a menu; the trip map keeps the real distances).
+function homeR(k){return 7+2.2*Math.sqrt(rp[k]);}
+function homeLayout(){
+  var ks=[0,1,2,3,4,5,6,7],w=[],sum=0,k;
+  for(k=0;k<8;k++){var r=homeR(k);w.push(k===5?r*2*2.1:r*2);sum+=w[k];}
+  var x0=150,avail=W-x0-26,f=Math.min(1,(avail-7*14)/sum),gap=(avail-sum*f)/7,x=x0,out=[],cy=H*0.45;
+  for(k=0;k<8;k++){var r2=homeR(k)*f;out.push({k:k,x:x+w[k]*f/2,y:cy,r:r2});x+=w[k]*f+gap;}
+  var e=out[2];out.push({k:9,x:e.x+e.r*0.4,y:cy-e.r-26,r:Math.max(5,e.r*0.27)});
+  return out;
+}
+function homeRocket(){return {x:W-68,y:H-80};}
+function homeHit(g){
+  var rk=homeRocket(),dx=g.x-rk.x,dy=g.y-rk.y;if(dx*dx+dy*dy<66*66)return 'rocket';
+  var L=homeLayout(),best=null,bd=1e9,k;
+  for(k=0;k<L.length;k++){var p=L[k],ddx=g.x-p.x,ddy=g.y-p.y,d=Math.sqrt(ddx*ddx+ddy*ddy),lim=Math.max(p.r+14,p.k===9?22:32);
+    if(d<lim&&d<bd){bd=d;best=p.k;}}
+  if(best!==null)return best;
+  if(g.x<80&&Math.abs(g.y-H*0.45)<120)return 8;
+  return null;
+}
+var SOLO={
+ 2:[{t:'rock',pl:2}],
+ 9:[{t:'fly',a:2,b:9},{t:'moon'},{t:'line'}],
+ 0:[{t:'fly',a:2,b:0,by:[1]},{t:'rock',pl:0}],
+ 8:[{t:'fly',a:2,b:8,by:[1,0],say:['sole_tuta']},{t:'sun'}],
+ 4:[{t:'fly',a:2,b:4,by:[3]},{t:'jup'}],
+ 5:[{t:'fly',a:2,b:5,by:[3,4]},{t:'sat'}]
+};
+var SOON={1:['ciao_venere','presto'],3:['ciao_marte','presto'],6:['nome_urano','presto'],7:['nome_nettuno','presto']};
+function homeTap(g,first){
+  var h=homeHit(g);
+  if(h==='rocket'){PLAN=FULL;var rk=homeRocket();go(0,rk.x,rk.y);return;}
+  if(h!==null&&SOLO[h]){PLAN=SOLO[h];var L=homeLayout(),p=null;for(var k=0;k<L.length;k++)if(L[k].k===h)p=L[k];go(0,p?p.x:40,p?p.y:H*0.5);return;}
+  if(h!==null&&SOON[h]){S.wob[h]=time;beep(PENTA[h%7],0.4,'triangle',0.06);SOON[h].forEach(function(q,j){say(q,false,j===0);});return;}
+  if(first){say('intro',true);say('menu',true);}else idle=4;
+}
+function drawTitle(txt,cx,cy,size){
+  var k,w=0,ws=[];ctx.save();ctx.font='800 '+size+'px '+FONT;ctx.textBaseline='middle';ctx.textAlign='left';
+  for(k=0;k<txt.length;k++){ws.push(ctx.measureText(txt[k]).width+(txt[k]===' '?0:2));w+=ws[k];}
+  var x=cx-w/2;
+  for(k=0;k<txt.length;k++){ctx.save();ctx.translate(x+ws[k]/2,cy+(k%2?2:-2)+Math.sin(time*2+k*0.6)*1.5);ctx.rotate((k%2?1:-1)*0.05);
+    shadow(true);ctx.fillStyle=k%2?'#F7F3EA':'#FFD772';ctx.fillText(txt[k],-ws[k]/2,0);shadow(false);ctx.restore();x+=ws[k];}
+  ctx.restore();
+}
+function drawHome(){
+  var k,cy=H*0.45,sx=-40;drawSky(3,-300,-300);
+  shadow(true);ctx.fillStyle='#FFD772';circle(sx,cy,142);ctx.fillStyle='#FFC43D';circle(sx,cy,120);shadow(false);
+  ctx.font='800 14px '+FONT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#8A4A1C';ctx.fillText('SOLE',36,cy);
+  if(visited[8]){ctx.fillStyle='#FFFFFF';star5(36,cy-26,9,0);}
+  var L=homeLayout();
+  ctx.strokeStyle='rgba(247,243,234,0.12)';ctx.lineWidth=2;
+  for(k=0;k<8;k++){ctx.beginPath();ctx.arc(sx,cy,L[k].x-sx,-0.36,0.36);ctx.stroke();}
+  for(k=0;k<L.length;k++){var p=L[k],wb=S.wob[p.k]!==undefined?Math.max(0,1-(time-S.wob[p.k])/0.8):0,sc=1+Math.sin(wb*Math.PI*4)*0.18*wb;
+    if(p.k===9){shadow(true);ctx.fillStyle=P[9].c;circle(p.x,p.y,p.r*sc);shadow(false);}
+    else drawPlanet(p.k,p.x,p.y,p.r*sc/rp[p.k],{noMoons:true});
+    var up=p.k===9||p.k%2===1,ly=p.y+(up?-1:1)*(p.r*(p.k===5?0.9:1)+18);
+    ctx.font='800 14px '+FONT;ctx.fillStyle='#F7F3EA';ctx.fillText(P[p.k].n,p.x,ly);
+    if(visited[p.k]){ctx.fillStyle='#FFC43D';shadow(true);star5(p.x,ly+(up?-18:18),8,0);shadow(false);}
+    if(SOON[p.k]){ctx.globalAlpha=0.55;ctx.strokeStyle='#F7F3EA';ctx.lineWidth=1.5;ctx.setLineDash([3,4]);ctx.beginPath();ctx.arc(p.x,p.y,p.r+6,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;}
+  }
+  drawTitle('IN VIAGGIO TRA I PIANETI',W*0.55,40,30);
+  var rk=homeRocket();pulse(rk.x,rk.y,46);drawRocket(rk.x,rk.y+4+Math.sin(time*2)*3,0,0.35,1.15);
+  if(!trans&&(idle>(hadTap?4:1.5)))ghost(rk.x,rk.y);
+  drawCaption();
+}
+
+// ---------- MOON: big slow jumps, footprints that stay ----------
+var MR=1500,MOON_T=2.0,MOON_H=150,MOON_G=6;   // jump time and height on the Moon; Earth gravity is about 6 times stronger
+function moonC(){return {x:W*0.5,y:292+MR};}
+function moonY(x){var c=moonC(),dx=x-c.x;return c.y-Math.sqrt(MR*MR-dx*dx);}
+var CRATERS=[[0.08,40,26],[0.27,70,34],[0.45,28,18],[0.6,62,40],[0.78,34,22],[0.93,74,30],[0.36,104,22],[0.7,112,26]];
+function moonTap(g){
+  if(S.jump||S.jumps>=3)return;
+  var x1=clamp(g.x,70,W-60);if(Math.abs(x1-S.ax)<40)x1=S.ax+(S.ax<W*0.5?140:-140);
+  x1=clamp(S.ax+clamp(x1-S.ax,-260,260),70,W-60);
+  S.jump={x0:S.ax,x1:x1,u:0};S.dir=x1>S.ax?1:-1;idle=0;
+  beep(220,0.5,'sine',0.05);for(var k=0;k<8;k++)part(S.ax+(rnd()-0.5)*40,moonY(S.ax)-4,(rnd()-0.5)*80,-20-rnd()*30,1.6,'dust','#C9C4BA',4+rnd()*4);
+}
+function updMoon(dt){
+  scroll+=dt*0.03;
+  if(S.jump){var j=S.jump;j.u+=dt/MOON_T;
+    if(j.u>=1){S.ax=j.x1;S.prints.push(j.x1);S.jump=null;S.jumps++;beep(160,0.3,'sine',0.05);
+      for(var k=0;k<10;k++)part(S.ax+(rnd()-0.5)*40,moonY(S.ax)-4,(rnd()-0.5)*90,-10-rnd()*30,1.8,'dust','#C9C4BA',4+rnd()*4);
+      if(S.jumps===1)say('luna_salto',true,true);
+      if(S.jumps===2)say('luna_impronte',true);
+      if(S.jumps===3){chime();S.doneAt=time;}}
+    else S.ax=lerp(j.x0,j.x1,j.u);}
+  if(S.doneAt&&time-S.doneAt>2.4&&!trans)go(si+1,S.ax,moonY(S.ax)-60);
+}
+function drawEarthDisc(x,y,r){
+  ctx.save();ctx.translate(x,y);shadow(true);ctx.fillStyle=P[2].c;circle(0,0,r);shadow(false);
+  ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.clip();planetFace(2,r);ctx.fillStyle='rgba(8,11,34,0.55)';circle(r*1.05,0,r*1.05);ctx.restore();
+}
+function drawMoonPage(){
+  var c=moonC(),k;ctx.fillStyle='#070919';ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#F7F3EA';for(k=0;k<farStars.length;k++){var st=farStars[k];ctx.globalAlpha=0.5+0.3*Math.sin(time+st.ph);circle(wrapX(st.x,4),st.y,st.r);}ctx.globalAlpha=1;
+  drawEarthDisc(W*0.8,86,46);
+  ctx.fillStyle='rgba(201,196,186,0.18)';circle(c.x,c.y,MR+10);
+  shadow(true);ctx.fillStyle='#A7A29A';circle(c.x,c.y,MR);shadow(false);
+  for(k=0;k<CRATERS.length;k++){var cr=CRATERS[k],x=W*cr[0],y=moonY(x)+cr[1],rx=cr[2];
+    ctx.fillStyle='#8C877F';ctx.beginPath();ctx.ellipse(x,y,rx,rx*0.32,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#BDB8AF';ctx.beginPath();ctx.ellipse(x,y+rx*0.08,rx*0.9,rx*0.22,0,0,Math.PI);ctx.fill();}
+  ctx.fillStyle='#8C877F';ctx.fillRect(0,moonY(W*0.5)+150,W,H);
+  var rkx=W*0.12;drawRocket(rkx,moonY(rkx)-45,Math.asin((rkx-c.x)/MR),0,1.3);
+  for(k=0;k<S.prints.length;k++){var px=S.prints[k],py=moonY(px);ctx.fillStyle='#6F6A63';
+    ctx.beginPath();ctx.ellipse(px-7,py+2,5,2.4,0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.ellipse(px+7,py+3,5,2.4,0,0,Math.PI*2);ctx.fill();}
+  // the Earth astronaut (see-through): same push, six small hops while you make one big one
+  if(S.jump){var j=S.jump,gx=j.x0,v=(j.u*MOON_G)%1,gh=4*(MOON_H/MOON_G)*v*(1-v);
+    ctx.globalAlpha=0.38;drawAstro(gx,moonY(gx)-gh,Math.asin((gx-c.x)/MR),{sc:AS});ctx.globalAlpha=1;
+    var by=moonY(gx)-gh-150;shadow(true);ctx.fillStyle='#F7F3EA';circle(gx,by,17);shadow(false);ctx.fillStyle=P[2].c;circle(gx,by,11);ctx.fillStyle='#4CC38A';circle(gx-3,by-3,4);circle(gx+4,by+3,3);}
+  var h=S.jump?4*MOON_H*S.jump.u*(1-S.jump.u):0;
+  drawAstro(S.ax,moonY(S.ax)-h,Math.asin((S.ax-c.x)/MR),{sc:AS,flip:S.dir<0});
+  drawParts();
+  drawSlots(3,S.jumps);drawName(9,S.born,W*0.5,H*0.32);drawCaption();
+  if(idle>4&&!trans&&!S.jump&&S.jumps<3){var tx=S.ax<W*0.6?S.ax+170:S.ax-170;ghost(tx,moonY(tx)-30);}
+}
+
+// ---------- LINE: all the planets fit between the Earth and the Moon ----------
+// Real diameters; the Moon at its farthest (apogee, about 405,500 km centre to centre).
+var APOGEE=405500,LINE=[0,1,3,4,5,6,7];
+function lineGeom(){
+  var RE=6371,RM=1737,gap=APOGEE-RE-RM,kpx=(2*RE+gap+2*RM)/(W-48),xE=24+RE/kpx,xM=W-24-RM/kpx,sum=0,k;
+  for(k=0;k<LINE.length;k++)sum+=2*P[LINE[k]].R;
+  var g=(gap-sum)/(LINE.length+1),x=xE+RE/kpx+g/kpx,out=[];
+  for(k=0;k<LINE.length;k++){var r=P[LINE[k]].R/kpx;out.push({k:LINE[k],x:x+r,r:r});x+=2*r+g/kpx;}
+  return {kpx:kpx,xE:xE,rE:RE/kpx,xM:xM,rM:RM/kpx,pl:out};
+}
+function lineRocket(){return {x:W-62,y:66};}
+var NOME={0:'nome_mercurio',1:'nome_venere',3:'nome_marte',4:'nome_giove',5:'nome_saturno',6:'nome_urano',7:'nome_nettuno'};
+function lineTap(g){
+  var rk=lineRocket(),dx=g.x-rk.x,dy=g.y-rk.y;
+  if(S.n>=LINE.length){if(dx*dx+dy*dy<66*66)go(si+1,rk.x,rk.y);else idle=4;return;}
+  if(S.n>0&&time-S.at[S.n-1]<0.45)return;
+  S.at.push(time);var k=LINE[S.n];S.n++;idle=0;beep(PENTA[S.n%7],0.5,'triangle',0.06);
+  if(!(cur&&cur.id==='luna_fila'))say(NOME[k],false,true);
+  if(S.n===LINE.length){chime();say('luna_fila_fatto');}
+}
+function drawLine(){
+  var G=lineGeom(),cy=H*0.5,k;ctx.fillStyle='#070919';ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#F7F3EA';for(k=0;k<farStars.length;k++){var st=farStars[k];ctx.globalAlpha=0.35+0.25*Math.sin(time+st.ph);circle(wrapX(st.x,4),st.y,st.r*0.8);}ctx.globalAlpha=1;
+  ctx.strokeStyle='rgba(247,243,234,0.4)';ctx.lineWidth=2;ctx.setLineDash([2,8]);ctx.beginPath();ctx.moveTo(G.xE+G.rE+4,cy);ctx.lineTo(G.xM-G.rM-4,cy);ctx.stroke();ctx.setLineDash([]);
+  drawPlanet(2,G.xE,cy,G.rE/rp[2],{noMoons:true});
+  ctx.strokeStyle='rgba(201,196,186,0.7)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(G.xM,cy,G.rM+5+Math.sin(time*3)*1.5,0,Math.PI*2);ctx.stroke();
+  ctx.fillStyle=P[9].c;circle(G.xM,cy,Math.max(3.5,G.rM));
+  ctx.font='800 14px '+FONT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#F7F3EA';
+  ctx.fillText('TERRA',Math.max(28,G.xE),cy-74);ctx.strokeStyle='rgba(247,243,234,0.45)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(G.xE,cy-64);ctx.lineTo(G.xE,cy-G.rE-4);ctx.stroke();
+  ctx.fillText('LUNA',Math.min(W-24,G.xM),cy+30);
+  var LBL={0:24,1:-28,3:46,4:-1,5:1,6:-1,7:1};
+  for(k=0;k<S.n;k++){var p=G.pl[k],u=smooth((time-S.at[k])/0.55),y=cy+(1-u)*(k%2?-280:280);
+    drawPlanet(p.k,p.x,y,p.r/rp[p.k],{noMoons:true,ringA:0});
+    var o=LBL[p.k],ly=Math.abs(o)===1?cy+o*(p.r+16):cy+o+(o>0?p.r:-p.r);
+    ctx.globalAlpha=u;ctx.fillStyle='#F7F3EA';ctx.fillText(P[p.k].n,p.x,ly);ctx.globalAlpha=1;}
+  ctx.font='800 12px '+FONT;ctx.fillStyle='rgba(247,243,234,0.65)';
+  ctx.fillText('Luna alla distanza massima (circa 405.000 km). Pianeti in scala, senza anelli di Saturno.',W*0.46,H-46);
+  var rk=lineRocket();
+  if(S.n>=LINE.length){pulse(rk.x,rk.y,50);drawRocket(rk.x,rk.y,0,0.3,1.05);}
+  drawCaption();
+  if(idle>3.5&&!trans){if(S.n<LINE.length)ghost(W*0.5,H*0.78);else ghost(rk.x,rk.y);}
+}
 function draw(){
   ctx.setTransform(dpr,0,0,dpr,0,0);
   if(rot){ctx.translate(vw,0);ctx.rotate(Math.PI/2);}
   ctx.scale(s,s);
-  if(S.t==='rock')drawRock();else if(S.t==='jup')drawJup();else if(S.t==='sat')drawSat();else if(S.t==='fly')drawFly();else if(S.t==='map')drawMap();else if(S.t==='sun')drawSun();else drawEnd();
+  if(S.t==='rock')drawRock();else if(S.t==='jup')drawJup();else if(S.t==='sat')drawSat();else if(S.t==='fly')drawFly();else if(S.t==='map')drawMap();else if(S.t==='sun')drawSun();else if(S.t==='home')drawHome();else if(S.t==='moon')drawMoonPage();else if(S.t==='line')drawLine();else drawEnd();
   if(trans){var t=trans.t,open=t<1?1-smooth(t):smooth(t-1),R=open*Math.sqrt(W*W+H*H);
     var cx=t<1?trans.cx:W*0.5,cy=t<1?trans.cy:H*0.5;
     ctx.fillStyle='#0B0E28';ctx.beginPath();ctx.rect(0,0,W,H);ctx.arc(cx,cy,Math.max(0.01,R),0,Math.PI*2,true);ctx.fill('evenodd');}
 }
 if(!ctx.roundRect){CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath();};}
-enter(0);
+enter(-1);
 var last=performance.now();
 function frame(t){var dt=Math.min(0.05,(t-last)/1000);last=t;update(dt);draw();requestAnimationFrame(frame);}
 requestAnimationFrame(frame);
