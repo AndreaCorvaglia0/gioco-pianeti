@@ -12,7 +12,7 @@ canvas{display:block;width:100vw;height:100vh;touch-action:none;-webkit-user-sel
 </style>
 </head>
 <body>
-<canvas id="c" role="img" aria-label="Gioco per bambini sul sistema solare: dalla copertina si parte per il viaggio completo o si tocca un pianeta per andarci subito. Luna, Mercurio, Sole, Giove e Saturno."></canvas>
+<canvas id="c" role="img" aria-label="Gioco per bambini sul sistema solare: dalla copertina si parte per il viaggio completo, si tocca un pianeta per andarci subito o si gioca alle domande. La Luna, il Sole e tutti gli otto pianeti."></canvas>
 <script>
 (function(){
 'use strict';
@@ -32,7 +32,9 @@ var P=[
 ];
 var MOONS={ // radii in km
  4:[{n:'Io',R:1822,c:'#F2D45A'},{n:'Europa',R:1561,c:'#F2EBDD'},{n:'Ganimede',R:2634,c:'#B9A48E'},{n:'Callisto',R:2410,c:'#7D7468'}],
- 5:[{n:'Titano',R:2575,c:'#E9A24A'},{n:'Rea',R:764,c:'#E6E2D6'},{n:'Giapeto',R:735,c:'#C9BFAE'},{n:'Dione',R:561,c:'#E6E2D6'},{n:'Teti',R:531,c:'#F2EBDD'},{n:'Encelado',R:252,c:'#FFFFFF'}]
+ 5:[{n:'Titano',R:2575,c:'#E9A24A'},{n:'Rea',R:764,c:'#E6E2D6'},{n:'Giapeto',R:735,c:'#C9BFAE'},{n:'Dione',R:561,c:'#E6E2D6'},{n:'Teti',R:531,c:'#F2EBDD'},{n:'Encelado',R:252,c:'#FFFFFF'}],
+ 6:[{n:'Titania',R:789,c:'#D8D2C8'},{n:'Oberon',R:761,c:'#B8AEA2'},{n:'Umbriel',R:585,c:'#8E8880'},{n:'Ariel',R:579,c:'#E6E2D6'},{n:'Miranda',R:236,c:'#C9C4BA'}],
+ 7:[{n:'Tritone',R:1353,c:'#E8D9D0'},{n:'Proteo',R:210,c:'#9A958E'},{n:'Nereide',R:170,c:'#B8B2A8'}]
 };
 // ====================== LICENCES (all here) ======================
 var JUP_PX=270, SIZE_EXP=0.85;   // flight: planet sizes, true ratios slightly squeezed
@@ -50,11 +52,15 @@ function legTime(a,b){return LEG_BASE+LEG_PER*Math.abs(pos[b]-pos[a]);}
 // The full trip. A planet tapped on the cover starts a short trip instead (SOLO, further down).
 var FULL=[
  {t:'rock',pl:2},{t:'fly',a:2,b:9},{t:'moon'},{t:'line'},
- {t:'map',a:2,b:0,say:['mappa']},{t:'fly',a:2,b:0,by:[1]},{t:'rock',pl:0},
+ {t:'map',a:2,b:1,say:['mappa']},{t:'fly',a:2,b:1},{t:'ven'},
+ {t:'map',a:1,b:0},{t:'fly',a:1,b:0},{t:'rock',pl:0},
  {t:'map',a:0,b:8,say:['sole_tuta']},{t:'fly',a:0,b:8},{t:'sun'},
- {t:'map',a:8,b:4,say:['ritorno'],wave:true},{t:'fly',a:8,b:4,by:[0,1,2,3]},{t:'jup'},
+ {t:'map',a:8,b:3,say:['ritorno'],wave:true},{t:'fly',a:8,b:3,by:[0,1,2]},{t:'rock',pl:3},
+ {t:'map',a:3,b:4},{t:'fly',a:3,b:4},{t:'jup',pl:4},
  {t:'map',a:4,b:5},{t:'fly',a:4,b:5},{t:'sat'},
- {t:'map',a:5,b:2,say:['lontani','casa'],far:true,dur:11},{t:'end'}
+ {t:'map',a:5,b:6},{t:'fly',a:5,b:6},{t:'ura'},
+ {t:'map',a:6,b:7},{t:'fly',a:6,b:7},{t:'jup',pl:7},
+ {t:'map',a:7,b:2,say:['casa'],dur:8},{t:'end'}
 ];
 var PLAN=FULL;
 
@@ -84,13 +90,13 @@ var LINES={
  "saturno_curiosita": "È così leggero che in un mare grandissimo galleggerebbe. E ha più di cento lune!",
  "saturno_invito": "Vola in mezzo agli anelli e ascolta.",
  "saturno_anelli": "Gli anelli sono fatti di tanti pezzetti di ghiaccio.",
- "fine": "Eccoci a casa, Leonardo! Che viaggio: il Sole e tanti pianeti. Ripartiamo?",
+ "fine": "Eccoci a casa, Leonardo! Abbiamo visto il Sole e tutti i pianeti. Che viaggio!",
  "bravo": "Bravo Leonardo!",
  "mappa": "Guarda, questo è il nostro viaggio! Il Sole sta al centro, e tutti i pianeti gli girano intorno.",
  "ciao_venere": "Ciao Venere! Sei tutta coperta di nuvole.",
  "sole_tuta": "Adesso andiamo dal Sole. Mettiamo la tuta d'oro e apriamo il parasole!",
- "sole": "Questo è il Sole. Non è un pianeta: è una stella, una palla di fuoco grandissima.",
- "sole_curiosita": "È così grande che dentro ci starebbero un milione di Terre!",
+ "sole": "Questo è il Sole. Non è un pianeta: è una stella, una palla di gas caldissimo, grandissima.",
+ "sole_curiosita": "È così grande che dentro ci starebbero più di un milione di Terre!",
  "sole_invito": "Qui non si può atterrare. Tocca il bordo e guarda cosa succede!",
  "sole_fiamma": "Wow, una fiammata! Che caldo!",
  "sole_luce": "Il Sole dà luce e calore a tutti i pianeti.",
@@ -106,7 +112,7 @@ var LINES={
  "presto": "Lì ci andremo presto!",
  "volo_luna": "La Luna è la nostra vicina: questo è il viaggio più corto!",
  "luna": "Questa è la Luna. Dodici astronauti hanno camminato qui, davvero!",
- "luna_invito": "Tocca dove vuoi saltare. Sulla Luna si pesa pochissimo!",
+ "luna_invito": "Tocca dove vuoi saltare. Sulla Luna si pesa molto, molto meno!",
  "luna_salto": "Che salto! Sulla Luna si salta sei volte più in alto che sulla Terra. Guarda l'astronauta della Terra!",
  "luna_impronte": "Guarda le impronte: sulla Luna non c'è vento, e restano lì per tantissimo tempo.",
  "luna_fila": "Lo sai? Quando la Luna è più lontana, tra la Terra e la Luna ci stanno tutti gli altri pianeti, uno dopo l'altro! Tocca e mettili in fila.",
@@ -117,7 +123,46 @@ var LINES={
  "nome_giove": "Giove!",
  "nome_saturno": "Saturno!",
  "nome_urano": "Urano!",
- "nome_nettuno": "Nettuno!"
+ "nome_nettuno": "Nettuno!",
+ "venere": "Questa è Venere. È coperta di nuvole spesse spesse, e sotto non si vede niente!",
+ "venere_invito": "Spazza via le nuvole col dito!",
+ "venere_caldo": "Sotto ci sono rocce e vulcani. Venere è il pianeta più caldo di tutti, anche più di Mercurio!",
+ "venere_contrario": "E lo sai? Venere gira al contrario: lì il Sole sorge dalla parte opposta.",
+ "marte": "Questo è Marte, il pianeta rosso. È rosso perché la sua polvere è fatta di ruggine!",
+ "marte_curiosita": "Ha due lune piccole piccole, a forma di patata: Fobos e Deimos.",
+ "marte_invito": "Cammina fino al vulcano gigante. E poi cerca il ghiaccio!",
+ "marte_vulcano": "Questo è il Monte Olimpo, il vulcano più grande di tutto il sistema solare. È alto più di due volte l'Everest!",
+ "marte_ghiaccio": "Ecco il ghiaccio! Ai poli di Marte c'è il ghiaccio, come sulla Terra.",
+ "urano": "Questo è Urano. Guarda bene: gira sdraiato su un fianco!",
+ "urano_invito": "Fallo rotolare col dito!",
+ "urano_rotola": "Rotola come una palla! Quasi tutti gli altri pianeti invece girano come una trottola, come la Terra.",
+ "urano_freddo": "Brrr! Urano è uno dei pianeti più freddi di tutti.",
+ "nettuno": "Questo è Nettuno, il pianeta più lontano dal Sole. Da qui il Sole sembra solo una stellina!",
+ "nettuno_curiosita": "Per fare un giro intorno al Sole, Nettuno ci mette centosessantacinque anni!",
+ "nettuno_invito": "Tieniti forte: qui c'è il vento più forte di tutto il sistema solare!",
+ "nettuno_vento": "Che vento! È molto più veloce di un aereo!",
+ "nettuno_macchia": "Le macchie scure come questa sono tempeste grandissime. Entraci!",
+ "nettuno_tritone": "La sua luna più grande, Tritone, gira intorno a Nettuno al contrario!",
+ "quiz_intro": "Facciamo il gioco delle domande! Ascolta bene, e tocca la risposta giusta.",
+ "quiz_invito": "Vuoi fare il gioco delle domande? Tocca il punto di domanda!",
+ "giusto": "Giusto!",
+ "giusto2": "Esatto, bravissimo!",
+ "prova": "Quasi! Prova ancora.",
+ "quiz_fine": "Bravo Leonardo! Sai tantissime cose sui pianeti.",
+ "q_anelli": "Quale pianeta ha gli anelli grandi grandi?",
+ "q_rosso": "Qual è il pianeta rosso?",
+ "q_grande": "Qual è il pianeta più grande di tutti?",
+ "q_vicino": "Qual è il pianeta più vicino al Sole?",
+ "q_casa": "Qual è il pianeta dove viviamo noi?",
+ "q_sdraiato": "Quale pianeta gira sdraiato su un fianco?",
+ "q_caldo": "Qual è il pianeta più caldo di tutti?",
+ "q_lontano": "Qual è il pianeta più lontano dal Sole?",
+ "q_salto": "Dove si salta più in alto?",
+ "q_macchia": "Quale pianeta ha una grande macchia rossa?",
+ "q_stella": "Chi di questi è una stella?",
+ "nome_terra": "Terra!",
+ "nome_luna": "Luna!",
+ "nome_sole": "Sole!"
 };
 var cap={text:'',t:0},voice=null,unlocked=false,said={},queue=[],cur=null;
 // Phones keep sound locked until the first touch. One audio element is started inside that touch
@@ -227,7 +272,7 @@ function soundTick(){
 
 
 // ====================== STATE ======================
-var time=0,idle=0,si=0,S=null,trans=null,parts=[],hadTap=false,visited={};
+var time=0,idle=0,si=0,S=null,trans=null,parts=[],hadTap=false,visited={},askQuiz=false;
 var ptr={down:false,x:0,y:0,id:null};
 var FW=1400,farStars=[],midStars=[],blobs=[],scroll=0,i;
 for(i=0;i<70;i++)farStars.push({x:rnd()*FW,y:rnd()*H,r:0.8+rnd()*1.2,ph:rnd()*6});
@@ -238,13 +283,15 @@ function part(x,y,vx,vy,life,kind,c,r){parts.push({x:x,y:y,vx:vx,vy:vy,life:life
 function burst(x,y,n,col){for(var k=0;k<n;k++){var a=rnd()*Math.PI*2,v=80+rnd()*200;part(x,y,Math.cos(a)*v,Math.sin(a)*v,0.7+rnd()*0.5,'star',col||'#FFC43D',4+rnd()*6);}}
 
 function enter(idx){
-  if(idx<0||idx>=PLAN.length){si=-1;idle=0;parts.length=0;queue.length=0;S={t:'home',born:time,wob:{}};if(hadTap)say('dove');return;}
+  if(idx<0||idx>=PLAN.length){si=-1;idle=0;parts.length=0;queue.length=0;S={t:'home',born:time,wob:{},quizHint:askQuiz};if(askQuiz){say('quiz_invito');askQuiz=false;}else if(hadTap)say('dove');return;}
   si=idx;var sc=PLAN[si];idle=0;parts.length=0;queue.length=0;
   if(sc.t==='rock'){
     S={t:'rock',pl:sc.pl,th:sc.pl===2?0.32:0.22,target:null,dir:1,moving:false,walk:0,born:time,emit:0,hot:sc.pl!==0,cold:sc.pl!==0};
-    if(sc.pl===2){if(PLAN===FULL)say('intro',true);say('terra');say('terra_luna');say('terra_invito');}else{say('mercurio');say('mercurio_curiosita');say('mercurio_invito');}
+    if(sc.pl===3){S.marks=MARS_MARKS.map(function(m){return {ang:m.ang,kind:m.kind,line:m.line,done:false};});say('marte');say('marte_curiosita');say('marte_invito');}
+    else if(sc.pl===2){if(PLAN===FULL)say('intro',true);say('terra');say('terra_luna');say('terra_invito');}else{say('mercurio');say('mercurio_curiosita');say('mercurio_invito');}
   }else if(sc.t==='jup'){
-    S={t:'jup',ax:W*0.45,ay:120,wind:0,spin:0,born:time,emit:0,carried:false,tok:[false,false]};say('giove');say('giove_curiosita');say('giove_invito');
+    var gp=sc.pl||4;S={t:'jup',pl:gp,ax:W*0.45,ay:120,wind:0,spin:0,born:time,emit:0,carried:false,tok:[false,false]};
+    if(gp===7){say('nettuno');say('nettuno_curiosita');say('nettuno_invito');}else{say('giove');say('giove_curiosita');say('giove_invito');}
   }else if(sc.t==='sat'){
     S={t:'sat',x:W*0.3,y:H*0.72,tx:W*0.3,ty:H*0.72,ang:0,got:0,born:time,chunks:[],done:false};
     for(var k=0;k<70;k++){var ln=Math.floor(rnd()*6);S.chunks.push({s:rnd(),lane:ln,r:6+rnd()*8,hop:0,hit:false,a:rnd()*6,sp:0.02+0.004*(5-ln)});}
@@ -253,6 +300,9 @@ function enter(idx){
     S={t:'map',a:sc.a,b:sc.b,born:time,dur:sc.dur||6.5,wave:!!sc.wave,far:!!sc.far};(sc.say||[]).forEach(function(q){say(q);});
   }else if(sc.t==='sun'){
     S={t:'sun',ax:W*0.5,tx:W*0.5,flares:[],n:0,born:time,emit:0};say('sole');say('sole_curiosita');say('sole_invito');
+  }else if(sc.t==='ven'){venEnter();
+  }else if(sc.t==='ura'){uraEnter();
+  }else if(sc.t==='quiz'){quizEnter();
   }else if(sc.t==='moon'){
     S={t:'moon',ax:W*0.3,dir:1,jump:null,jumps:0,prints:[],born:time,doneAt:0};say('luna');say('luna_invito');
   }else if(sc.t==='line'){
@@ -261,25 +311,28 @@ function enter(idx){
     S={t:'fly',by:sc.by||[],byS:{},a:sc.a,b:sc.b,p:0,f:0,steerId:null,turboId:null,ty:H*0.5,ry:H*0.5,vy:0,landing:false,landT:0,over:0,loops:0,rev:false,
        T:legTime(sc.a,sc.b),items:[],spawnT:0.4,got:0,warnT:0,born:time};
     (sc.say||[]).forEach(function(q){say(q);});say('volo',true);say('turbo',true);
-  }else{S={t:'end',born:time};chime();say('fine');}
-  var vk={rock:sc.pl,sun:8,jup:4,sat:5,moon:9}[sc.t];if(vk!==undefined)visited[vk]=true;
+  }else{S={t:'end',born:time};chime();say('fine');askQuiz=true;}
+  var vk={rock:sc.pl,sun:8,jup:sc.pl||4,sat:5,moon:9,ven:1,ura:6}[sc.t];if(vk!==undefined)visited[vk]=true;
 }
 function go(next,cx,cy){if(trans)return;trans={t:0,next:next,cx:cx,cy:cy,switched:false};beep(180,0.5,'sawtooth',0.04);beep(360,0.4,'sine',0.05,0.1);}
 
 // ---------- geometry ----------
-function rockG(){return S.pl===2?{x:W*0.5,y:H*0.86,r:170,lim:0.75,rk:-0.36}:{x:W*0.45,y:H*0.68,r:92,lim:1.72,rk:0};}
+function rockG(){return S.pl===2?{x:W*0.5,y:H*0.86,r:170,lim:0.75,rk:-0.36}:{x:W*0.45,y:H*0.68,r:S.pl===3?100:92,lim:1.72,rk:0};}
 function rockRocket(){var g=rockG();return {x:g.x+Math.sin(g.rk)*(g.r+56),y:g.y-Math.cos(g.rk)*(g.r+56)};}
-function rockReady(){return S.hot&&S.cold;}
+function rockReady(){return S.hot&&S.cold&&(!S.marks||S.marks.every(function(m){return m.done;}));}
 function turboBtn(){return {x:W-100,y:H-96,r:50};}
 var JR=1400;function jupC(){return {x:W*0.5,y:205+JR};}
 function jupDepth(x,y){var c=jupC(),dx=x-c.x,dy=y-c.y;return JR-Math.sqrt(dx*dx+dy*dy);}
 function jupPt(phi,depth){var c=jupC(),r=JR-depth;return {x:c.x+Math.sin(phi)*r,y:c.y-Math.cos(phi)*r};}
 function jupRocket(){return {x:86,y:92};}
+var GAS={
+ 4:{b:['#F2E3CC','#9A5A3A','#5E3520','#2E1A14'],halo:'rgba(244,201,160,0.16)',wind:175,spot:'#E0553C',spotIn:'#F58A6B',vento:'giove_vento',macchia:'giove_macchia'},
+ 7:{b:['#8FA9F5','#3F62D8','#2B47AE','#16245E'],halo:'rgba(143,169,245,0.18)',wind:290,spot:'#1C2E7A',spotIn:'#5A78E0',vento:'nettuno_vento',macchia:'nettuno_macchia'}};
 function jupTok(k){return k===0?jupPt(0.235,30):jupPt(-0.2,92);}
 var SUNR=1300;function sunC(){return {x:W*0.5,y:190+SUNR};}
 function mapX(k){if(k===8)return 70;var a=Math.pow(P[0].d,0.35),b=Math.pow(P[7].d,0.35);return 150+(W-210)*(Math.pow(P[k].d,0.35)-a)/(b-a);}
 function mapR(k){return 1.1*Math.pow(rp[k],0.55);}
-var BY={0:'ciao_mercurio',1:'ciao_venere2',2:'ciao_terra',3:'ciao_marte',4:'nome_giove',5:'nome_saturno'};
+var BY={0:'ciao_mercurio',1:'ciao_venere2',2:'ciao_terra',3:'ciao_marte',4:'nome_giove',5:'nome_saturno',6:'nome_urano'};
 function byC(k,n){return n===1?0.3:0.1+k*0.15;}
 var SATY=[150,172,194,238,260,282]; // ring lanes; the gap in the middle is the Cassini division
 function chunkX(ch){var v=(ch.s+time*ch.sp)%1;return (1-v)*(W+120)-60;}
@@ -292,6 +345,7 @@ cv.addEventListener('pointerdown',function(e){
   if(S.t==='home'){homeTap(g,first);return;}
   if(S.t==='moon'){moonTap(g);return;}
   if(S.t==='line'){lineTap(g);return;}
+  if(S.t==='quiz'){quizTap(g);return;}
   if(S.t==='fly'){
     var b=turboBtn();dx=g.x-b.x;dy=g.y-b.y;
     if(dx*dx+dy*dy<70*70){S.turboId=e.pointerId;}else{S.steerId=e.pointerId;S.ty=g.y;}
@@ -305,6 +359,10 @@ cv.addEventListener('pointerdown',function(e){
   }else if(S.t==='jup'){
     rk=jupRocket();dx=g.x-rk.x;dy=g.y-rk.y;
     if(dx*dx+dy*dy<70*70){if(S.tok[0]&&S.tok[1])go(si+1,rk.x,rk.y);else idle=4;ptr.down=false;return;}
+    idle=0;
+  }else if(S.t==='ven'||S.t==='ura'){
+    rk=jupRocket();dx=g.x-rk.x;dy=g.y-rk.y;
+    if(dx*dx+dy*dy<70*70){if(S.done)go(si+1,rk.x,rk.y);else idle=4;ptr.down=false;return;}
     idle=0;
   }else if(S.t==='sat'){S.tx=g.x;S.ty=g.y;idle=0;}
   else if(S.t==='map'){if(time-S.born>1.2)S.born=time-S.dur;}
@@ -335,7 +393,7 @@ function update(dt){
   if(trans){trans.t+=dt/0.55;
     if(trans.t>=1&&!trans.switched){trans.switched=true;ptr.down=false;enter(trans.next);}
     if(trans.t>=2)trans=null;}
-  if(S.t==='rock')updRock(dt);else if(S.t==='jup')updJup(dt);else if(S.t==='sat')updSat(dt);else if(S.t==='fly')updFly(dt);else if(S.t==='map')updMap(dt);else if(S.t==='sun')updSun(dt);else if(S.t==='moon')updMoon(dt);
+  if(S.t==='rock')updRock(dt);else if(S.t==='jup')updJup(dt);else if(S.t==='sat')updSat(dt);else if(S.t==='fly')updFly(dt);else if(S.t==='map')updMap(dt);else if(S.t==='sun')updSun(dt);else if(S.t==='moon')updMoon(dt);else if(S.t==='ven')updVen(dt);else if(S.t==='ura')updUra(dt);else if(S.t==='quiz')updQuiz(dt);
   else scroll+=dt*0.2;
   for(k=parts.length-1;k>=0;k--){it=parts[k];it.t+=dt;it.x+=it.vx*dt;it.y+=it.vy*dt;
     if(it.k==='star'){it.vx*=0.96;it.vy*=0.96;}if(it.t>it.life)parts.splice(k,1);}
@@ -359,6 +417,9 @@ function updRock(dt){
     if(!S.hot&&h>0.94){S.hot=true;burst(W-64,84,18,'#FFC43D');chime();if(S.cold)say('bravo');}
     if(!S.cold&&h<-0.94){S.cold=true;burst(W-64,300,18,'#BFE3F5');chime();if(S.hot)say('bravo');}
   }
+  if(S.marks)for(var mk=0;mk<S.marks.length;mk++){var m=S.marks[mk];if(!m.done&&Math.abs(S.th-m.ang)<0.14){m.done=true;chime();
+    burst(g.x+Math.sin(m.ang)*(g.r+40),g.y-Math.cos(m.ang)*(g.r+40),16,m.kind==='ice'?'#BFE3F5':'#FFC43D');say(m.line,true,true);if(rockReady())say('bravo');}}
+  if(S.pl===3&&S.moving&&rnd()<0.35)part(g.x+Math.sin(S.th)*(g.r+marsBump(S.th)),g.y-Math.cos(S.th)*(g.r+marsBump(S.th)),(rnd()-0.5)*60,-20-rnd()*20,1.2,'dust','#C0603F',3+rnd()*3);
   S.emit-=dt;
   if(S.emit<=0){
     if(h>0.35){part(hx+(rnd()-0.5)*50,hy+10,(rnd()-0.5)*60,70+rnd()*50,0.8,'drop','#7CC6F2',7+h*4);S.emit=0.26-h*0.14;}
@@ -366,11 +427,11 @@ function updRock(dt){
     else S.emit=0.2;}
 }
 function updJup(dt){
-  scroll+=dt*0.05;var cx=S.ax,cy=S.ay,dep=jupDepth(cx,cy),w=dep<0?0:dep<62?175:-175;
+  scroll+=dt*0.05;var GW=GAS[S.pl].wind,cx=S.ax,cy=S.ay,dep=jupDepth(cx,cy),w=dep<0?0:dep<62?GW:-GW;
   S.wind=lerp(S.wind,w,Math.min(1,dt*4));
   var touching=ptr.down&&!trans;
   if(S.spin>0){S.spin-=dt/2.6;var sp=jupTok(1),a=(1-S.spin)*Math.PI*2;S.ax=sp.x+Math.sin(a)*46;S.ay=sp.y-Math.cos(a)*20+4;
-    if(S.spin<=0){S.tok[1]=true;burst(sp.x,sp.y,18);chime();if(S.tok[0])say('bravo');}return;}
+    if(S.spin<=0){S.tok[1]=true;burst(sp.x,sp.y,18);chime();if(S.pl===7)say('nettuno_tritone');if(S.tok[0])say('bravo');}return;}
   if(touching){var dx=ptr.x-S.ax,dy=(ptr.y-40)-S.ay,dd=Math.sqrt(dx*dx+dy*dy);
     if(dd>5){var v=Math.min(230,dd*5);S.ax+=dx/dd*v*dt;S.ay+=dy/dd*v*dt;}}
   S.ax+=S.wind*(touching?0.6:1)*dt;
@@ -378,10 +439,10 @@ function updJup(dt){
   if(!touching&&atEdge&&dep>0)S.ay-=70*dt; // the wind lets go at the edge: float back up
   S.ay=Math.max(96,S.ay);dep=jupDepth(S.ax,S.ay);
   if(dep>118){var c=jupC(),ddx=S.ax-c.x,ddy=S.ay-c.y,l=Math.sqrt(ddx*ddx+ddy*ddy),nr=JR-118;S.ax=c.x+ddx/l*nr;S.ay=c.y+ddy/l*nr;}
-  if(Math.abs(S.wind)>90)say('giove_vento',true,true);
+  if(Math.abs(S.wind)>90)say(GAS[S.pl].vento,true,true);
   var t0=jupTok(0),t1=jupTok(1);
   if(!S.tok[0]&&Math.pow(S.ax-t0.x,2)+Math.pow(S.ay-t0.y,2)<46*46){S.tok[0]=true;burst(t0.x,t0.y,18);chime();}
-  if(!S.tok[1]&&Math.pow((S.ax-t1.x)/70,2)+Math.pow((S.ay-t1.y)/34,2)<1){S.spin=1;say('giove_macchia',true,true);beep(220,1.5,'sine',0.04);}
+  if(!S.tok[1]&&Math.pow((S.ax-t1.x)/70,2)+Math.pow((S.ay-t1.y)/34,2)<1){S.spin=1;say(GAS[S.pl].macchia,true,true);beep(220,1.5,'sine',0.04);}
   S.emit-=dt;if(S.emit<=0){S.emit=0.07;
     if(Math.abs(S.wind)>60)part(S.ax-Math.sign(S.wind)*(60+rnd()*40),S.ay-50+rnd()*90,S.wind*2.4,0,0.35,'line','rgba(255,255,255,0.8)',26);}
 }
@@ -408,7 +469,7 @@ function updFly(dt){
       if(turbo&&S.b!==8){S.over=0.001;said.turbo=true;queue=queue.filter(function(q){return q!=='turbo';});say('capriola',false,true);beep(400,0.5,'sine',0.06);beep(800,0.5,'sine',0.06,0.15);beep(500,0.6,'sine',0.06,0.4);}
       else{S.landing=true;beep(392,0.3,'sine',0.07);beep(587,0.5,'sine',0.07,0.15);}}
     if(turbo&&S.p>0.66){say('piano',true,true);S.warnT-=dt;if(S.warnT<=0){beep(330,0.16,'sine',0.05);beep(262,0.2,'sine',0.05,0.18);S.warnT=0.8;}}
-    if(S.T>7&&S.p>0.62)say('viaggio_lungo',true);
+    if(S.b===4&&S.p>0.62)say('viaggio_lungo',true);
     if(S.b===9&&S.p>0.4)say('volo_luna',true);
   }
   scroll+=dt*(0.05+S.f)*(S.rev?-1:S.over>0?1-2*smooth((S.over-0.4)/0.6):1);
@@ -454,9 +515,9 @@ function drawSlots(n,lit){ // big stars at the top right: the only score a 4-yea
     if(k<lit){ctx.fillStyle='#FFC43D';star5(x,y,19,Math.sin(time*2+k)*0.1);}else{ctx.fillStyle='#232A5A';star5(x,y,17,0);}shadow(false);
     if(k>=lit){ctx.strokeStyle='rgba(247,243,234,0.5)';ctx.lineWidth=2;ctx.beginPath();for(var j=0;j<10;j++){var q=j%2?17*0.46:17,an=j*Math.PI/5;ctx.lineTo(x+Math.sin(an)*q,y-Math.cos(an)*q);}ctx.closePath();ctx.stroke();}}
 }
-function drawCaption(){ // wraps on two lines when needed, so long lines stay on screen
+function drawCaption(mw){ // wraps on two lines when needed, so long lines stay on screen
   if(cap.t<=0||!cap.text)return;ctx.save();ctx.font='800 17px '+FONT;ctx.textAlign='center';ctx.textBaseline='middle';
-  var max=Math.min(W-48,780),words=cap.text.split(' '),lines=[''],k;
+  var max=Math.min(mw||W-48,780),words=cap.text.split(' '),lines=[''],k;
   for(k=0;k<words.length;k++){var t=lines[lines.length-1]?lines[lines.length-1]+' '+words[k]:words[k];
     if(ctx.measureText(t).width>max-28&&lines[lines.length-1])lines.push(words[k]);else lines[lines.length-1]=t;}
   var w=0;for(k=0;k<lines.length;k++)w=Math.max(w,ctx.measureText(lines[k]).width);w+=28;
@@ -489,6 +550,7 @@ function planetFace(i,r){
     ctx.fillStyle='#9A5A3A';ctx.fillRect(-r,-r*0.5,2*r,r*0.2);ctx.fillRect(-r,r*0.14,2*r,r*0.26);
     ctx.fillStyle='#E0553C';ctx.beginPath();ctx.ellipse(r*0.35,r*0.28,r*0.2,r*0.12,0,0,Math.PI*2);ctx.fill();}
   if(i===5){ctx.fillStyle='#D9B96E';ctx.fillRect(-r,-r*0.4,2*r,r*0.16);ctx.fillRect(-r,r*0.2,2*r,r*0.2);}
+  if(i===3){ctx.fillStyle='#B4442F';circle(-r*0.3,r*0.15,r*0.34);circle(r*0.4,-r*0.25,r*0.2);ctx.fillStyle='#F7F3EA';circle(0,-r*1.32,r*0.48);}
   if(i===9){ctx.fillStyle='#A7A29A';circle(-r*0.3,-r*0.2,r*0.25);circle(r*0.3,r*0.3,r*0.2);circle(r*0.25,-r*0.45,r*0.12);}
 }
 function drawPlanet(i,x,y,sc,o){ // o: {noMoons, ringA}
@@ -579,7 +641,8 @@ function drawRock(){
   ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.clip();planetFace(i,r);
   if(i===0){ctx.fillStyle='rgba(255,196,61,0.3)';circle(-r*0.9,0,r*1.05);ctx.fillStyle='rgba(8,11,34,0.66)';circle(r*0.95,0,r*1.12);}
   ctx.restore();
-  var ax=g.x+Math.sin(S.th)*r,ay=g.y-Math.cos(S.th)*r;
+  if(S.marks)drawMarsMarks(g);if(i===3)drawMarsMoons(g);
+  var bmp=i===3?marsBump(S.th):0,ax=g.x+Math.sin(S.th)*(r+bmp),ay=g.y-Math.cos(S.th)*(r+bmp);
   if(h>0.35){ctx.strokeStyle='rgba(224,85,60,0.75)';ctx.lineWidth=5;ctx.lineCap='round';
     for(k=0;k<3;k++){var bx=g.x+Math.sin(S.th)*(r+150)+(k-1)*22*Math.cos(S.th),by=g.y-Math.cos(S.th)*(r+150)+(k-1)*22*Math.sin(S.th);ctx.beginPath();
       ctx.moveTo(bx-12,by);ctx.quadraticCurveTo(bx,by+9*Math.sin(time*6+k),bx+12,by);ctx.stroke();}}
@@ -596,9 +659,11 @@ function drawRock(){
     if(!S.hot)pulse(x,y0-34,18);shadow(true);ctx.fillStyle=S.hot?'#FFC43D':'#232A5A';star5(x,y0-34,19,0);shadow(false);
     if(S.hot&&!S.cold)pulse(x,y1+58,18);shadow(true);ctx.fillStyle=S.cold?'#BFE3F5':'#232A5A';star5(x,y1+58,19,0);shadow(false);
   }
+  if(S.marks)drawSlots(2,S.marks.filter(function(m){return m.done;}).length);
   drawName(i,S.born,g.x,i===2?g.y-r*0.5:g.y+10);drawCaption();
+  var nm=S.marks?S.marks.filter(function(m){return !m.done;})[0]:null;
   if(idle>4&&!trans){
-    if(!S.hot)ghost(g.x-r-70,g.y-10);else if(!S.cold)ghost(g.x+r+70,g.y-10);else ghost(rk.x,rk.y);}
+    if(!S.hot)ghost(g.x-r-70,g.y-10);else if(!S.cold)ghost(g.x+r+70,g.y-10);else if(nm)ghost(g.x+Math.sin(nm.ang)*(r+110),g.y-Math.cos(nm.ang)*(r+110));else ghost(rk.x,rk.y);}
 }
 function jupBand(depth,col,wind,scR){
   var c=jupC(),r=JR-depth,k;ctx.fillStyle=col;shadow(true);circle(c.x,c.y,r);shadow(false);
@@ -606,33 +671,35 @@ function jupBand(depth,col,wind,scR){
   for(var a=-0.36+off;a<0.36;a+=da)circle(c.x+Math.sin(a)*r,c.y-Math.cos(a)*r,scR);
 }
 function drawJup(){
-  var d=P[4].d,k,c=jupC();
+  var G=GAS[S.pl],d=P[S.pl].d,k,c=jupC();
   drawSky(d,W*0.3,36);
-  var ms=MOONS[4],mx=W*0.5+40;
+  var ms=MOONS[S.pl],mx=W*0.5+40;
   for(k=0;k<ms.length;k++){var mr=Math.max(2,ms[k].R*MOON_PX),my=44+Math.sin(time*0.6+k)*4+(k%2)*30;shadow(true);ctx.fillStyle=ms[k].c;circle(mx,my,mr);shadow(false);mx+=mr*2+34;}
   // the giant as a curved limb: layers of cloud, no ground, darker the deeper you look
-  ctx.fillStyle='rgba(244,201,160,0.16)';circle(c.x,c.y,JR+16);
-  jupBand(0,'#F2E3CC',175,20);
+  ctx.fillStyle=G.halo;circle(c.x,c.y,JR+16);
+  jupBand(0,G.b[0],G.wind,20);
   ctx.strokeStyle='rgba(255,255,255,0.5)';ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();
   for(k=0;k<5;k++){var lx=((k*197+time*300)%(W+200))-100,pt=jupPt((lx-c.x)/JR,24+(k%3)*12);ctx.moveTo(pt.x,pt.y);ctx.lineTo(pt.x+46,pt.y+(pt.x-c.x)/JR*46);}ctx.stroke();
-  jupBand(62,'#9A5A3A',-175,24);
+  jupBand(62,G.b[1],-G.wind,24);
   ctx.strokeStyle='rgba(255,255,255,0.35)';ctx.beginPath();
   for(k=0;k<5;k++){var lx2=W+100-((k*211+time*300)%(W+200)),pt2=jupPt((lx2-c.x)/JR,82+(k%3)*13);ctx.moveTo(pt2.x,pt2.y);ctx.lineTo(pt2.x-46,pt2.y-(pt2.x-c.x)/JR*46);}ctx.stroke();
   // the Great Red Spot
   var sp=jupTok(1);ctx.save();ctx.translate(sp.x,sp.y);ctx.rotate(-0.2);
-  shadow(true);ctx.fillStyle='#E0553C';ctx.beginPath();ctx.ellipse(0,0,70,34,0,0,Math.PI*2);ctx.fill();shadow(false);
-  ctx.strokeStyle='#F58A6B';ctx.lineWidth=5;ctx.lineCap='round';
+  shadow(true);ctx.fillStyle=G.spot;ctx.beginPath();ctx.ellipse(0,0,70,34,0,0,Math.PI*2);ctx.fill();shadow(false);
+  ctx.strokeStyle=G.spotIn;ctx.lineWidth=5;ctx.lineCap='round';
   for(k=0;k<3;k++){ctx.beginPath();ctx.ellipse(0,0,54-k*17,25-k*8,0,-time*1.6+k*1.3,-time*1.6+k*1.3+3.6);ctx.stroke();}
   ctx.restore();if(!S.tok[1]&&S.tok[0]&&S.spin<=0)pulse(sp.x,sp.y,40);
-  jupBand(132,'#5E3520',120,26);jupBand(190,'#2E1A14',-90,26);
+  jupBand(132,G.b[2],G.wind*0.7,26);jupBand(190,G.b[3],-G.wind*0.5,26);
   var t0=jupTok(0);if(!S.tok[0]){ctx.fillStyle='rgba(255,215,114,0.3)';circle(t0.x,t0.y,34+Math.sin(time*5)*4);pulse(t0.x,t0.y,24);shadow(true);ctx.fillStyle='#FFC43D';star5(t0.x,t0.y,24,Math.sin(time*2)*0.2);shadow(false);}
   var rk=jupRocket();if(S.tok[0]&&S.tok[1])pulse(rk.x,rk.y,54);
   drawRocket(rk.x,rk.y+50+Math.sin(time*2)*3,0,0.25,1.4);
   var spinA=S.spin>0?(1-S.spin)*Math.PI*2:0;
-  drawAstro(S.ax,S.ay+56+Math.sin(time*2.2)*4,spinA+clamp(S.wind/420,-0.4,0.4),{sc:1.5,flip:S.wind<0,wind:S.wind,balloon:true});
+  // spin around the middle of the body, not the feet, so the astronaut stays on screen inside the storm
+  ctx.save();ctx.translate(S.ax,S.ay+56+Math.sin(time*2.2)*4-60);ctx.rotate(spinA+clamp(S.wind/420,-0.4,0.4));
+  drawAstro(0,60,0,{sc:1.5,flip:S.wind<0,wind:S.wind,balloon:true});ctx.restore();
   drawParts();
   if(Math.abs(S.wind)>90&&S.spin<=0)bubble(S.ax-Math.sign(S.wind)*90,S.ay-70,'wind');
-  drawSlots(2,(S.tok[0]?1:0)+(S.tok[1]?1:0));drawName(4,S.born);drawCaption();
+  drawSlots(2,(S.tok[0]?1:0)+(S.tok[1]?1:0));drawName(S.pl,S.born);drawCaption();
   if(idle>4&&!trans){if(!S.tok[0])ghost(t0.x-140,t0.y+30);else if(!S.tok[1])ghost(sp.x+150,sp.y);else ghost(rk.x,rk.y);}
 }
 function drawSat(){
@@ -753,8 +820,10 @@ function homeLayout(){
   return out;
 }
 function homeRocket(){return {x:W-68,y:H-80};}
+function homeQuiz(){return {x:62,y:H-62};}
 function homeHit(g){
   var rk=homeRocket(),dx=g.x-rk.x,dy=g.y-rk.y;if(dx*dx+dy*dy<66*66)return 'rocket';
+  var qz=homeQuiz();dx=g.x-qz.x;dy=g.y-qz.y;if(dx*dx+dy*dy<50*50)return 'quiz';
   var L=homeLayout(),best=null,bd=1e9,k;
   for(k=0;k<L.length;k++){var p=L[k],ddx=g.x-p.x,ddy=g.y-p.y,d=Math.sqrt(ddx*ddx+ddy*ddy),lim=Math.max(p.r+14,p.k===9?22:32);
     if(d<lim&&d<bd){bd=d;best=p.k;}}
@@ -765,15 +834,20 @@ function homeHit(g){
 var SOLO={
  2:[{t:'rock',pl:2}],
  9:[{t:'fly',a:2,b:9},{t:'moon'},{t:'line'}],
+ 1:[{t:'fly',a:2,b:1},{t:'ven'}],
  0:[{t:'fly',a:2,b:0,by:[1]},{t:'rock',pl:0}],
  8:[{t:'fly',a:2,b:8,by:[1,0],say:['sole_tuta']},{t:'sun'}],
- 4:[{t:'fly',a:2,b:4,by:[3]},{t:'jup'}],
- 5:[{t:'fly',a:2,b:5,by:[3,4]},{t:'sat'}]
+ 3:[{t:'fly',a:2,b:3},{t:'rock',pl:3}],
+ 4:[{t:'fly',a:2,b:4,by:[3]},{t:'jup',pl:4}],
+ 5:[{t:'fly',a:2,b:5,by:[3,4]},{t:'sat'}],
+ 6:[{t:'fly',a:2,b:6,by:[3,4,5]},{t:'ura'}],
+ 7:[{t:'fly',a:2,b:7,by:[3,4,5,6]},{t:'jup',pl:7}]
 };
-var SOON={1:['ciao_venere','presto'],3:['ciao_marte','presto'],6:['nome_urano','presto'],7:['nome_nettuno','presto']};
+var SOON={};
 function homeTap(g,first){
   var h=homeHit(g);
   if(h==='rocket'){PLAN=FULL;var rk=homeRocket();go(0,rk.x,rk.y);return;}
+  if(h==='quiz'){PLAN=[{t:'quiz'}];var qz=homeQuiz();go(0,qz.x,qz.y);return;}
   if(h!==null&&SOLO[h]){PLAN=SOLO[h];var L=homeLayout(),p=null;for(var k=0;k<L.length;k++)if(L[k].k===h)p=L[k];go(0,p?p.x:40,p?p.y:H*0.5);return;}
   if(h!==null&&SOON[h]){S.wob[h]=time;beep(PENTA[h%7],0.4,'triangle',0.06);SOON[h].forEach(function(q,j){say(q,false,j===0);});return;}
   if(first){say('intro',true);say('menu',true);}else idle=4;
@@ -803,9 +877,10 @@ function drawHome(){
     if(SOON[p.k]){ctx.globalAlpha=0.55;ctx.strokeStyle='#F7F3EA';ctx.lineWidth=1.5;ctx.setLineDash([3,4]);ctx.beginPath();ctx.arc(p.x,p.y,p.r+6,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;}
   }
   drawTitle('IN VIAGGIO TRA I PIANETI',W*0.55,40,30);
-  var rk=homeRocket();pulse(rk.x,rk.y,46);drawRocket(rk.x,rk.y+4+Math.sin(time*2)*3,0,0.35,1.15);
-  if(!trans&&(idle>(hadTap?4:1.5)))ghost(rk.x,rk.y);
-  drawCaption();
+  var rk=homeRocket(),qz=homeQuiz();if(!S.quizHint)pulse(rk.x,rk.y,46);else pulse(qz.x,qz.y,36);drawRocket(rk.x,rk.y+4+Math.sin(time*2)*3,0,0.35,1.15);
+  shadow(true);ctx.fillStyle='#2BB3A3';circle(qz.x,qz.y,34);shadow(false);ctx.font='800 44px '+FONT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#F7F3EA';ctx.fillText('?',qz.x,qz.y+3);
+  if(!trans&&(idle>(hadTap?4:1.5))){if(S.quizHint)ghost(qz.x,qz.y);else ghost(rk.x,rk.y);}
+  drawCaption(W-260);
 }
 
 // ---------- MOON: big slow jumps, footprints that stay ----------
@@ -901,17 +976,176 @@ function drawLine(){
   drawCaption();
   if(idle>3.5&&!trans){if(S.n<LINE.length)ghost(W*0.5,H*0.78);else ghost(rk.x,rk.y);}
 }
+// ---------- shared: a big thermometer, filled from 0 (cold) to 1 (hot) ----------
+function drawThermo(T,marks){
+  var x=W-64,y0=84,y1=300,top=lerp(y1-4,y0+6,T);
+  shadow(true);ctx.fillStyle='#F7F3EA';rr(x-15,y0-10,30,y1-y0+20,15);circle(x,y1+14,24);shadow(false);
+  ctx.fillStyle=mix('#4F8FF0','#E0553C',T);circle(x,y1+14,17);rr(x-8,top,16,y1+14-top,8);
+  (marks||[]).forEach(function(m){var y=lerp(y1-4,y0+6,m.T);ctx.strokeStyle='#F7F3EA';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-24,y);ctx.lineTo(x-14,y);ctx.stroke();
+    drawPlanet(m.k,x-40,y,12/rp[m.k],{noMoons:true});});
+}
+function arcArrow(x,y,r,a0,a1,col){ // a curved arrow from angle a0 to a1
+  ctx.strokeStyle=col;ctx.lineWidth=5;ctx.lineCap='round';ctx.beginPath();ctx.arc(x,y,r,Math.min(a0,a1),Math.max(a0,a1));ctx.stroke();
+  var ax=x+Math.cos(a1)*r,ay=y+Math.sin(a1)*r,dir=a1>a0?1:-1,tx=-Math.sin(a1)*dir,ty=Math.cos(a1)*dir;
+  ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(ax+tx*12,ay+ty*12);ctx.lineTo(ax-ty*9-tx*2,ay+tx*9-ty*2);ctx.lineTo(ax+ty*9-tx*2,ay-tx*9-ty*2);ctx.closePath();ctx.fill();
+}
+
+// ---------- VENUS: wipe away the clouds; underneath, the hottest planet ----------
+function venC(){return {x:W*0.55,y:H*0.57,r:140};}
+function venEnter(){
+  S={t:'ven',cl:[],done:false,doneAt:0,born:time,emit:0,swish:0};var c=venC(),gx,gy;
+  for(gx=-c.r;gx<=c.r;gx+=32)for(gy=-c.r;gy<=c.r;gy+=28)if(gx*gx+gy*gy<(c.r-4)*(c.r-4))S.cl.push({dx:gx+(rnd()-0.5)*12,dy:gy+(rnd()-0.5)*10,r:24+rnd()*10,a:1});
+  say('venere');say('venere_invito');
+}
+function venFrac(){var n=0;for(var k=0;k<S.cl.length;k++)if(S.cl[k].a<0.2)n++;return n/S.cl.length;}
+function updVen(dt){
+  scroll+=dt*0.05;var c=venC(),k;
+  if(ptr.down&&!trans&&!S.done){var hit=false;
+    for(k=0;k<S.cl.length;k++){var q=S.cl[k],dx=c.x+q.dx-ptr.x,dy=c.y+q.dy-ptr.y;if(dx*dx+dy*dy<56*56&&q.a>0){q.a=Math.max(0,q.a-dt*4.5);hit=true;}}
+    S.swish-=dt;if(hit&&S.swish<=0){beep(500+rnd()*300,0.08,'sine',0.02);S.swish=0.12;}
+    if(hit)idle=0;}
+  if(!S.done&&venFrac()>0.86){S.done=true;S.doneAt=time;chime();burst(c.x,c.y,20,'#FFC43D');say('venere_caldo',false,true);say('venere_contrario');say('bravo');}
+  if(S.done)for(k=0;k<S.cl.length;k++)S.cl[k].a=Math.max(0,S.cl[k].a-dt*1.5);
+  S.emit-=dt;if(S.done&&S.emit<=0){var a=venAstro();part(a.x+(rnd()-0.5)*40,a.y-90,(rnd()-0.5)*50,70+rnd()*40,0.8,'drop','#7CC6F2',9);S.emit=0.15;}
+}
+function venAstro(){return {x:W*0.15,y:H*0.86+Math.sin(time*2.2)*4};}
+function drawVen(){
+  var c=venC(),k,T=S.done?smooth((time-S.doneAt)/1.6):0;drawSky(P[1].d,-300,-300);
+  // the Sun just off the left edge: Venus is close to it
+  shadow(true);ctx.fillStyle='#FFD772';circle(-60,H*0.2,90);ctx.fillStyle='#FFC43D';circle(-60,H*0.2,74);shadow(false);
+  ctx.fillStyle='rgba(247,226,168,0.25)';circle(c.x,c.y,c.r+16);
+  ctx.save();ctx.translate(c.x,c.y);shadow(true);ctx.fillStyle='#B8672F';circle(0,0,c.r);shadow(false);
+  ctx.beginPath();ctx.arc(0,0,c.r,0,Math.PI*2);ctx.clip();
+  ctx.fillStyle='#9C5326';circle(-c.r*0.4,-c.r*0.2,c.r*0.42);circle(c.r*0.45,c.r*0.35,c.r*0.36);
+  var V=[[-0.2,0.1,30],[0.35,-0.35,24],[-0.55,0.5,20],[0.1,0.6,26]];
+  for(k=0;k<V.length;k++){var vx=V[k][0]*c.r,vy=V[k][1]*c.r,vs=V[k][2];ctx.fillStyle='#7A3F1E';ctx.beginPath();ctx.moveTo(vx-vs,vy+vs*0.5);ctx.lineTo(vx-vs*0.25,vy-vs*0.6);ctx.lineTo(vx+vs*0.25,vy-vs*0.6);ctx.lineTo(vx+vs,vy+vs*0.5);ctx.closePath();ctx.fill();
+    ctx.fillStyle='rgba(255,138,61,'+(0.6+0.4*Math.sin(time*3+k))+')';circle(vx,vy-vs*0.6,vs*0.22);}
+  for(k=0;k<S.cl.length;k++){var q=S.cl[k];if(q.a<=0)continue;ctx.globalAlpha=q.a;ctx.fillStyle=k%3?'#F2D79A':'#F7E2B0';circle(q.dx+Math.sin(time*0.6+k)*3,q.dy,q.r);}
+  ctx.globalAlpha=1;ctx.restore();
+  if(S.done){var sp=time*0.9;arcArrow(c.x,c.y,c.r+26,-0.4-0.2+Math.sin(sp)*0.05,-1.6,'rgba(247,243,234,0.85)');
+    var ex=W*0.3,ey=H*0.17;drawPlanet(2,ex,ey,24/rp[2],{noMoons:true});arcArrow(ex,ey,38,-1.6,-0.4,'rgba(79,143,240,0.9)');}
+  var rk=jupRocket();if(S.done)pulse(rk.x,rk.y,54);drawRocket(rk.x,rk.y+50+Math.sin(time*2)*3,0,0.25,1.4);
+  var a=venAstro();drawAstro(a.x,a.y,0,{sc:1.4,suit:S.done?'#F5B3A0':'#F7F3EA'});
+  drawParts();
+  if(S.done){vignette('224,85,60',0.5*T);bubble(a.x+80,a.y-150,'hot');drawThermo(T,[{k:0,T:0.88},{k:1,T:1}]);}
+  drawSlots(3,S.done?3:Math.min(2,Math.floor(venFrac()/0.3)));drawName(1,S.born,c.x,c.y);drawCaption();
+  if(idle>4&&!trans){if(!S.done){var hp=(time%1.6)/1.6;ghost(c.x-90+180*smooth(hp),c.y-20+Math.sin(hp*Math.PI)*30,1);}else ghost(rk.x,rk.y);}
+}
+
+// ---------- MARS (a walkable ball, see rock): the giant volcano and the ice cap ----------
+var MARS_MARKS=[{ang:-1.3,kind:'volcano',line:'marte_vulcano'},{ang:1.3,kind:'ice',line:'marte_ghiaccio'}];
+function marsBump(th){return 30*Math.max(0,1-Math.abs(th-MARS_MARKS[0].ang)/0.3);}
+function drawMarsMarks(g){
+  var k;for(k=0;k<S.marks.length;k++){var m=S.marks[k];ctx.save();ctx.translate(g.x,g.y);ctx.rotate(m.ang);
+    if(m.kind==='volcano'){shadow(true);ctx.fillStyle='#B4442F';ctx.beginPath();ctx.moveTo(-44,-g.r+8);ctx.quadraticCurveTo(-26,-g.r-26,-12,-g.r-32);ctx.lineTo(12,-g.r-32);ctx.quadraticCurveTo(26,-g.r-26,44,-g.r+8);ctx.closePath();ctx.fill();shadow(false);
+      ctx.fillStyle='#7E2A1E';ctx.beginPath();ctx.ellipse(0,-g.r-31,11,3.5,0,0,Math.PI*2);ctx.fill();}
+    else{ctx.fillStyle='#F7F3EA';ctx.beginPath();ctx.ellipse(0,-g.r+3,34,11,0,Math.PI,0);ctx.fill();ctx.beginPath();ctx.ellipse(0,-g.r+3,34,6,0,0,Math.PI);ctx.fill();}
+    ctx.restore();
+    if(!m.done){var px=g.x+Math.sin(m.ang)*(g.r+60),py=g.y-Math.cos(m.ang)*(g.r+60);pulse(px,py,16);shadow(true);ctx.fillStyle='#FFC43D';star5(px,py,14,Math.sin(time*2)*0.2);shadow(false);}}
+}
+function drawMarsMoons(g){ // Phobos and Deimos: small and potato-shaped (drawn far bigger than true)
+  var M=[{a:time*0.9,d:g.r+70,rx:13,ry:9,c:'#8E7F72'},{a:-time*0.45+2,d:g.r+130,rx:8,ry:6,c:'#A8988A'}];
+  for(var k=0;k<M.length;k++){var m=M[k],x=g.x+Math.cos(m.a)*m.d,y=g.y-60+Math.sin(m.a)*m.d*0.35;
+    shadow(true);ctx.fillStyle=m.c;ctx.beginPath();ctx.ellipse(x,y,m.rx,m.ry,m.a,0,Math.PI*2);ctx.fill();shadow(false);
+    ctx.fillStyle='rgba(0,0,0,0.15)';circle(x+m.rx*0.3,y,m.ry*0.35);}
+}
+
+// ---------- URANUS: it lies on its side and rolls like a ball ----------
+var UR=88;
+function uraLim(){return {lo:UR*1.9+12,hi:W-UR*1.9-12};}
+function uraEnter(){S={t:'ura',x:W*0.55,rot:0,dist:0,done:false,born:time};say('urano');say('urano_invito');}
+function updUra(dt){
+  scroll+=dt*0.03;var L=uraLim();
+  if(ptr.down&&!trans){var tx=clamp(ptr.x,L.lo,L.hi),dx=(tx-S.x)*Math.min(1,dt*6);S.x+=dx;S.rot+=dx/UR;S.dist+=Math.abs(dx);if(Math.abs(dx)>0.5)idle=0;}
+  if(S.dist>220)say('urano_rotola',true,true);
+  if(!S.done&&S.dist>1050){S.done=true;chime();burst(S.x,H*0.52,20,'#BFE3F5');say('urano_freddo');say('bravo');}
+}
+function drawUra(){
+  var y=H*0.52,k;drawSky(P[6].d,W*0.12,34);
+  ctx.strokeStyle='rgba(247,243,234,0.22)';ctx.lineWidth=2;ctx.setLineDash([3,9]);ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();ctx.setLineDash([]);
+  // a little Earth that spins upright, like a top
+  var ex=80,ey=H-112,er=28;ctx.save();ctx.translate(ex,ey);shadow(true);ctx.fillStyle=P[2].c;circle(0,0,er);shadow(false);ctx.beginPath();ctx.arc(0,0,er,0,Math.PI*2);ctx.clip();
+  ctx.fillStyle='#4CC38A';for(k=0;k<3;k++){var ox=((time*16+k*26)%78)-39;circle(ox,-6+k*7,7+k*2);}ctx.restore();
+  ctx.strokeStyle='#F7F3EA';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(ex,ey-er-14);ctx.lineTo(ex,ey+er+14);ctx.stroke();
+  arcArrow(ex,ey,er+10,0.3,1.3,'rgba(247,243,234,0.8)');
+  // Uranus seen pole-on: rings as circles, clouds turning as it rolls
+  for(k=0;k<4;k++){ctx.strokeStyle='rgba(200,214,230,'+(0.25+k*0.08)+')';ctx.lineWidth=k===3?3:1.6;ctx.beginPath();ctx.arc(S.x,y,UR*(1.5+k*0.13),0,Math.PI*2);ctx.stroke();}
+  shadow(true);ctx.fillStyle=P[6].c;circle(S.x,y,UR);shadow(false);
+  ctx.save();ctx.translate(S.x,y);ctx.beginPath();ctx.arc(0,0,UR,0,Math.PI*2);ctx.clip();
+  ctx.fillStyle='#B4EEEA';circle(0,0,UR*0.42);ctx.strokeStyle='rgba(255,255,255,0.35)';ctx.lineWidth=6;ctx.beginPath();ctx.arc(0,0,UR*0.7,0,Math.PI*2);ctx.stroke();
+  for(k=0;k<5;k++){var a=S.rot+k*1.26,rr2=UR*(0.55+0.1*(k%2));ctx.fillStyle='rgba(255,255,255,0.75)';ctx.beginPath();ctx.ellipse(Math.cos(a)*rr2,Math.sin(a)*rr2,10,5,a+Math.PI/2,0,Math.PI*2);ctx.fill();}
+  ctx.restore();
+  var rk=jupRocket();if(S.done)pulse(rk.x,rk.y,54);drawRocket(rk.x,rk.y+50+Math.sin(time*2)*3,0,0.25,1.4,true);
+  var ax=W-74,ay=H-26+Math.sin(time*2)*3;drawAstro(ax,ay,0,{sc:1.3,cold:1,suit:'#DDEBF7'});
+  drawParts();vignette('79,143,240',0.4);bubble(ax-78,ay-140,'cold');
+  drawSlots(3,S.done?3:Math.min(2,Math.floor(S.dist/350)));drawName(6,S.born,W*0.5,H*0.18);drawCaption();
+  if(idle>4&&!trans){if(!S.done){var hp=(time%1.8)/1.8,L=uraLim();ghost(lerp(S.x,S.x<W*0.5?L.hi:L.lo,smooth(hp)),y,1);}else ghost(rk.x,rk.y);}
+}
+
+// ---------- QUIZ: the narrator asks, the child taps one of three ----------
+var QUIZ=[
+ {q:'q_anelli',a:5,o:[5,3,0]},{q:'q_rosso',a:3,o:[3,7,1]},{q:'q_grande',a:4,o:[4,2,0]},{q:'q_vicino',a:0,o:[0,5,6]},
+ {q:'q_casa',a:2,o:[2,4,3]},{q:'q_sdraiato',a:6,o:[6,2,3]},{q:'q_caldo',a:1,o:[1,0,7]},{q:'q_lontano',a:7,o:[7,0,2]},
+ {q:'q_salto',a:9,o:[9,2,1]},{q:'q_macchia',a:4,o:[4,5,3]},{q:'q_stella',a:8,o:[8,2,9]}];
+var QN=5,NOME_ALL={0:'nome_mercurio',1:'nome_venere',2:'nome_terra',3:'nome_marte',4:'nome_giove',5:'nome_saturno',6:'nome_urano',7:'nome_nettuno',8:'nome_sole',9:'nome_luna'};
+function shuffle(a){a=a.slice();for(var k=a.length-1;k>0;k--){var j=Math.floor(Math.random()*(k+1)),t=a[k];a[k]=a[j];a[j]=t;}return a;}
+function quizEnter(){S={t:'quiz',list:shuffle(QUIZ).slice(0,QN),qi:0,won:0,born:time,wrong:{},right:false,nextAt:0,wob:{},done:false};S.order=shuffle(S.list[0].o);say('quiz_intro');say(S.list[0].q);}
+function quizPos(j){var r=Math.min(58,W*0.068);return {x:W*(0.27+0.23*j),y:H*0.5,r:r};}
+function quizSpeaker(){return {x:58,y:52};}
+function quizHome(){return {x:W-68,y:H-80};}
+function quizTap(g){
+  var h=quizHome(),sp=quizSpeaker(),dx,dy;
+  dx=g.x-h.x;dy=g.y-h.y;if(dx*dx+dy*dy<60*60){go(si+1,h.x,h.y);return;}
+  dx=g.x-sp.x;dy=g.y-sp.y;if(dx*dx+dy*dy<40*40&&!S.done){say(S.list[S.qi].q,false,true);return;}
+  if(S.done||S.right)return;
+  for(var j=0;j<3;j++){var p=quizPos(j),k=S.order[j];dx=g.x-p.x;dy=g.y-p.y;
+    if(dx*dx+dy*dy<Math.pow(p.r+22,2)){idle=0;
+      if(k===S.list[S.qi].a){queue=queue.filter(function(q){return q.indexOf('q_')!==0&&q!=='prova';});S.right=true;S.won++;S.nextAt=time+2.2;chime();burst(p.x,p.y,22,'#FFC43D');say(S.won%2?'giusto':'giusto2',false,true);}
+      else if(!S.wrong[k]){S.wrong[k]=true;S.wob[k]=time;beep(330,0.3,'triangle',0.05);say(NOME_ALL[k],false,true);say('prova');}
+      return;}}
+}
+function updQuiz(dt){
+  scroll+=dt*0.05;
+  if(S.right&&time>S.nextAt&&!S.done){S.qi++;S.right=false;S.wrong={};
+    if(S.qi>=QN){S.done=true;chime();say('quiz_fine');}else{S.order=shuffle(S.list[S.qi].o);say(S.list[S.qi].q);}}
+}
+function drawChoice(k,x,y,r){
+  if(k===8){shadow(true);ctx.fillStyle='#FFD772';circle(x,y,r*1.15);ctx.fillStyle='#FFC43D';circle(x,y,r);shadow(false);return;}
+  if(k===9){shadow(true);ctx.fillStyle=P[9].c;circle(x,y,r);shadow(false);ctx.save();ctx.translate(x,y);ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.clip();planetFace(9,r);ctx.restore();return;}
+  drawPlanet(k,x,y,r/rp[k],{noMoons:true});
+}
+function drawQuiz(){
+  var k,j;drawSky(3,-300,-300);
+  var cq=S.list[Math.min(S.qi,QN-1)];
+  if(!S.done)for(j=0;j<3;j++){var p=quizPos(j);k=S.order[j];
+    var wb=S.wob[k]!==undefined?Math.max(0,1-(time-S.wob[k])/0.7):0,dx=Math.sin(wb*Math.PI*6)*8*wb,isA=k===cq.a;
+    ctx.globalAlpha=S.wrong[k]?0.4:1;
+    if(S.right&&isA){var gl=0.5+0.5*Math.sin(time*6);ctx.fillStyle='rgba(255,215,114,'+(0.25+0.2*gl)+')';circle(p.x,p.y,p.r*1.6);}
+    drawChoice(k,p.x+dx,p.y,p.r);ctx.globalAlpha=1;
+    if(S.wrong[k]||(S.right&&isA)){ctx.font='800 18px '+FONT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#F7F3EA';ctx.fillText(P[k].n,p.x,p.y+p.r*(k===5?1.1:1)+28);}
+    if(S.right&&isA){ctx.fillStyle='#FFC43D';shadow(true);star5(p.x,p.y-p.r-30,18,Math.sin(time*3)*0.2);shadow(false);}}
+  else{drawAstro(W*0.5,H*0.72+Math.sin(time*5)*6,0,{sc:2});if(Math.floor(time*3)%2===0&&parts.length<60)burst(W*(0.2+rnd()*0.6),H*(0.15+rnd()*0.4),5,'#FFD772');}
+  drawParts();
+  var sp=quizSpeaker();if(!S.done){shadow(true);ctx.fillStyle='#2BB3A3';circle(sp.x,sp.y,28);shadow(false);ctx.fillStyle='#F7F3EA';
+    ctx.beginPath();ctx.moveTo(sp.x-12,sp.y-6);ctx.lineTo(sp.x-5,sp.y-6);ctx.lineTo(sp.x+4,sp.y-14);ctx.lineTo(sp.x+4,sp.y+14);ctx.lineTo(sp.x-5,sp.y+6);ctx.lineTo(sp.x-12,sp.y+6);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='#F7F3EA';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(sp.x+6,sp.y,9,-0.8,0.8);ctx.stroke();}
+  var h=quizHome();if(S.done)pulse(h.x,h.y,46);drawRocket(h.x,h.y+4,0,0.3,S.done?1.15:0.8);
+  drawSlots(QN,S.won);drawCaption(W-260);
+  if(idle>6&&!trans&&!S.done&&!S.right)ghost(sp.x,sp.y);
+  if(idle>4&&!trans&&S.done)ghost(h.x,h.y);
+}
 function draw(){
   ctx.setTransform(dpr,0,0,dpr,0,0);
   if(rot){ctx.translate(vw,0);ctx.rotate(Math.PI/2);}
   ctx.scale(s,s);
-  if(S.t==='rock')drawRock();else if(S.t==='jup')drawJup();else if(S.t==='sat')drawSat();else if(S.t==='fly')drawFly();else if(S.t==='map')drawMap();else if(S.t==='sun')drawSun();else if(S.t==='home')drawHome();else if(S.t==='moon')drawMoonPage();else if(S.t==='line')drawLine();else drawEnd();
+  if(S.t==='rock')drawRock();else if(S.t==='jup')drawJup();else if(S.t==='sat')drawSat();else if(S.t==='fly')drawFly();else if(S.t==='map')drawMap();else if(S.t==='sun')drawSun();else if(S.t==='home')drawHome();else if(S.t==='moon')drawMoonPage();else if(S.t==='line')drawLine();else if(S.t==='ven')drawVen();else if(S.t==='ura')drawUra();else if(S.t==='quiz')drawQuiz();else drawEnd();
   if(trans){var t=trans.t,open=t<1?1-smooth(t):smooth(t-1),R=open*Math.sqrt(W*W+H*H);
     var cx=t<1?trans.cx:W*0.5,cy=t<1?trans.cy:H*0.5;
     ctx.fillStyle='#0B0E28';ctx.beginPath();ctx.rect(0,0,W,H);ctx.arc(cx,cy,Math.max(0.01,R),0,Math.PI*2,true);ctx.fill('evenodd');}
 }
 if(!ctx.roundRect){CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath();};}
 enter(-1);
+if(location.search.indexOf('test')>=0)window.__pianeti={S:function(){return S;},si:function(){return si;},W:function(){return W;},rockG:rockG,rockRocket:rockRocket,jupTok:jupTok,jupRocket:jupRocket,venC:venC,uraLim:uraLim,quizPos:quizPos,homeLayout:homeLayout,homeRocket:homeRocket,homeQuiz:homeQuiz,satGate:satGate,lineRocket:lineRocket,quizHome:quizHome};
 var last=performance.now();
 function frame(t){var dt=Math.min(0.05,(t-last)/1000);last=t;update(dt);draw();requestAnimationFrame(frame);}
 requestAnimationFrame(frame);

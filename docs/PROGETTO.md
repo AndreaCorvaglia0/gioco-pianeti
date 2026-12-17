@@ -16,26 +16,36 @@ nella mappa del viaggio).
 
 - Il primo tocco sblocca l'audio: i telefoni non fanno suonare niente prima.
 - Tocco sul razzo: il giro completo.
-- Tocco su un pianeta con una pagina: una gita breve (volo dalla Terra, la pagina, ritorno alla copertina).
-- Tocco su Venere, Marte, Urano o Nettuno: il pianeta sobbalza e il narratore lo saluta e dice «Lì ci andremo presto!».
+- Tocco su un pianeta, sulla Luna o sul Sole: una gita breve (volo dalla Terra salutando i pianeti che si incontrano,
+  la pagina, ritorno alla copertina).
+- Tocco sul punto di domanda: il gioco delle domande. Dopo il giro completo il narratore lo propone e il punto di
+  domanda pulsa al posto del razzo.
 - Una stellina segna i posti già visitati.
 
 ## Il giro completo
 
-Terra → Luna (salti, poi i pianeti in fila) → mappa → Mercurio → mappa → Sole → mappa → (ciao Mercurio, Venere,
-Terra, Marte) → Giove → mappa → Saturno → mappa (Urano e Nettuno da lontano) → casa → copertina.
+Terra → Luna (salti, poi i pianeti in fila) → Venere → Mercurio → Sole → Marte (salutando Mercurio, Venere e Terra)
+→ Giove → Saturno → Urano → Nettuno → casa → copertina. Prima di ogni volo, la mappa con le distanze compresse.
 
 | Pagina | Cosa si fa | Nozione |
 |---|---|---|
 | Terra | Si tocca il razzo | Casa; la Luna gira intorno |
 | Luna | Si tocca dove saltare: salti alti e lenti; un astronauta trasparente fa sei saltelli terrestri nello stesso tempo; le impronte restano | Sulla Luna si pesa un sesto; non c'è vento |
 | Pianeti in fila | Ogni tocco porta il pianeta successivo nella fila tra Terra e Luna | Con la Luna alla distanza massima, i sette pianeti ci stanno (in scala vera, senza anelli di Saturno) |
-| Mappa | Si guarda (un tocco la salta) | Il Sole al centro, i pianeti in ordine |
-| Volo | Il razzo segue il dito; turbo facoltativo | Il Sole cresce o rimpicciolisce; i pianeti saltati passano e si salutano |
+| Venere | Si spazzano via le nuvole col dito | Sotto rocce e vulcani; il più caldo, più di Mercurio (termometro con i due pianeti); gira al contrario (frecce) |
 | Mercurio | Si cammina dal lato al sole al lato in ombra | Un lato scotta, uno gela |
-| Sole | Si tocca il bordo: escono fiammate | È una stella, non si atterra; dà luce a tutti |
+| Sole | Si tocca il bordo: escono fiammate | È una stella, palla di gas caldissimo; dà luce a tutti |
+| Marte | Si cammina fino al Monte Olimpo e al ghiaccio; polvere rossa ai piedi; Fobos e Deimos in cielo | Pianeta rosso di ruggine, il vulcano più grande, ghiaccio ai poli |
 | Giove | Si galleggia col palloncino; il vento porta via; la Macchia Rossa fa girare | Gigante di nuvole e vento, senza pavimento |
 | Saturno | Si guida il razzo tra i pezzi degli anelli, che suonano | Gli anelli sono pezzetti di ghiaccio |
+| Urano | Si fa rotolare col dito; accanto la Terra gira dritta come una trottola | Gira sdraiato su un fianco; tra i più freddi |
+| Nettuno | Come Giove, con un vento quasi doppio; una macchia scura | Il più lontano, il vento più forte, un anno di 165 anni, Tritone al contrario |
+
+## Il gioco delle domande
+
+Cinque domande a caso tra undici. Il narratore chiede, si tocca uno di tre (pianeti, Luna o Sole). Se è sbagliato,
+il narratore dice il nome di quello toccato, che si spegne, e «Prova ancora»: non si perde niente. I nomi compaiono
+solo dopo la risposta, così lo schermo non suggerisce. Il tasto con l'altoparlante ripete la domanda.
 
 ## Regole di interfaccia
 
@@ -71,15 +81,26 @@ Terra, Marte) → Giove → mappa → Saturno → mappa (Urano e Nettuno da lont
 
 ## Verifiche
 
-- Fatte: giro completo e ogni gita breve giocati da un programma su Chrome senza schermo, a due proporzioni di
-  telefono, senza errori; schermate guardate.
+- Fatte: `tools/autoplay.py` gioca da solo il giro completo (con un sorpasso col turbo), il quiz e le gite brevi, a due
+  proporzioni di telefono, senza errori; schermate guardate; ogni frase audio ritrascritta.
 - Non fatte da strumenti: dita vere, sblocco dell'audio su un telefono vero, ascolto, telefono in verticale.
 
 ## Fasi
 
 1. Fatta (17 dicembre): copertina e menu, sblocco dell'audio, Luna con salti e pianeti in fila.
-2. Venere, Marte, Urano e Nettuno come pagine vere, un gesto ciascuno.
-3. Il gioco delle domande: il narratore chiede, si tocca uno di tre pianeti; mai un errore che punisce.
+2. Fatta (17 dicembre): Venere, Marte, Urano e Nettuno.
+3. Fatta (17 dicembre): il gioco delle domande.
+
+Il copione è stato controllato da un verificatore indipendente sulle fonti NASA ed ESA: nessun errore, cinque frasi
+addolcite (Sole come gas e non fuoco, «più di un milione di Terre», Urano «uno dei più freddi», «quasi tutti» girano
+come una trottola, sulla Luna «si pesa molto meno»).
+
+## Come si rifà una frase
+
+1. Si cambia il testo in `narration/lines.json` e, con il tono tra parentesi quadre, in `narration/tagged_phase*.json`.
+2. `ELEVEN_KEY=... python tools/tts.py RAW narration/tagged_phase2.json ID` genera il file grezzo.
+3. `python tools/finish_audio.py RAW audio narration/lines.json ID` taglia i silenzi, pareggia il volume e trascrive per controllo.
+4. Attenzione: la voce a volte salta una parola breve a inizio frase («Su quale…»): la trascrizione lo fa vedere.
 
 ## Idee messe da parte
 

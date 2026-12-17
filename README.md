@@ -1,14 +1,14 @@
 # Gioco dei pianeti
 
 A tiny story-game about the solar system for a child who cannot read yet.
-From the cover you start the whole trip (Earth, the Moon, Mercury, the Sun, Jupiter, Saturn and home)
-or tap a planet to go straight there. Cut-paper look, one gesture per page, a warm narrator in Italian.
+From the cover you start the whole trip (Earth, the Moon, the Sun and all eight planets, then home),
+tap a planet to go straight there, or play a quiz the narrator asks out loud. Cut-paper look, one gesture per page, a warm narrator in Italian.
 
 **Play:** https://andreacorvaglia0.github.io/gioco-pianeti/ (phone, held sideways)
 
 ## How to play
 
-- On the cover: touch the rocket for the whole trip, or a planet to go only there.
+- On the cover: touch the rocket for the whole trip, a planet to go only there, or the question mark for the quiz.
 - On a planet: touch where you want the astronaut to go. When the page is done the rocket pulses: touch it.
 - In flight: the rocket follows your finger. The round fire button is an optional turbo.
 - Nothing can go wrong. Arrive too fast and the rocket overshoots, turns round and comes back.
@@ -20,7 +20,8 @@ or tap a planet to go straight there. Cut-paper look, one gesture per page, a wa
 | `index.html` | The whole game: one file, plain canvas, no build step |
 | `audio/` | The narrator's lines, one mp3 per line |
 | `narration/lines.json` | The script: line id and text. The game shows the text as a caption and plays `audio/<id>.mp3` if it exists |
-| `tools/playthrough.py` | Plays the whole story in a headless browser and takes screenshots |
+| `tools/autoplay.py` | Plays the whole game by itself in a headless browser (open with `?test`) and saves screenshots |
+| `tools/tts.py`, `tools/finish_audio.py` | Generate a narrator line with ElevenLabs, then trim, level and check it |
 | `docs/PROGETTO.md` | Design notes and decisions (Italian) |
 
 ## Real data, declared licences
