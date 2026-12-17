@@ -1,0 +1,14 @@
+{
+ "menu":"[happy] Tocca il razzo per fare tutto il viaggio. [excited] Oppure tocca un pianeta, e andiamo subito lì!",
+ "dove":"[calm] Dove andiamo adesso?",
+ "presto":"[happy] Lì ci andremo presto!",
+ "volo_luna":"[happy] La Luna è la nostra vicina: questo è il viaggio più corto!",
+ "luna":"[thoughtful] Questa è la Luna. [excited] Dodici astronauti hanno camminato qui, davvero!",
+ "luna_invito":"[excited] Tocca dove vuoi saltare. Sulla Luna si pesa pochissimo!",
+ "luna_salto":"[laughing] Che salto! [excited] Sulla Luna si salta sei volte più in alto che sulla Terra. Guarda l'astronauta della Terra!",
+ "luna_impronte":"[calm] Guarda le impronte: sulla Luna non c'è vento, e restano lì per tantissimo tempo.",
+ "luna_fila":"[thoughtful] Lo sai? Quando la Luna è più lontana, tra la Terra e la Luna ci stanno tutti gli altri pianeti, uno dopo l'altro! [excited] Tocca e mettili in fila.",
+ "luna_fila_fatto":"[excited] Ci stanno tutti, giusti giusti! [calm] E guarda quanto è piccola la Terra vicino a Giove.",
+ "nome_mercurio":"[happy] Mercurio!","nome_venere":"[happy] Venere!","nome_marte":"[happy] Marte!","nome_giove":"[excited] Giove!",
+ "nome_saturno":"[happy] Saturno!","nome_urano":"[happy] Urano!","nome_nettuno":"[happy] Nettuno!"
+}
